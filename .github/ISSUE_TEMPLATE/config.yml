@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem privately
+    url: https://github.com/AbdelrahmanMostafa-Eng/diarist/security/policy
+    about: Use the private contact in the security policy.
+  - name: Ask a question
+    url: https://github.com/AbdelrahmanMostafa-Eng/diarist/discussions
+    about: Ask about usage or discuss a design before proposing a change.

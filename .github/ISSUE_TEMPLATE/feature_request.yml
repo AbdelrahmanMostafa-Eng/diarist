@@ -1,0 +1,22 @@
+name: Feature request
+description: Propose a change to Diarist.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe one workflow and where the current commands fall short. Use invented data.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a successful result look like?
+      description: An example command or expected output can help explain the change.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Alternatives and trade-offs
+      description: Mention any workaround or effect on existing vaults, backups or privacy.
