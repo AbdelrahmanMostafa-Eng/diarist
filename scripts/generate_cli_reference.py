@@ -96,6 +96,10 @@ def render() -> str:
             "",
             f"{helps.get(name, '')}.",
             "",
+        ]
+        if command.description:
+            lines += [_OPTION.sub(r"`\1`", command.description), ""]
+        lines += [
             "```text",
             _usage(command),
             "```",

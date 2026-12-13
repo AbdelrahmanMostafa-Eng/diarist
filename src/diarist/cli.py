@@ -106,6 +106,13 @@ def _read_file_content(path_value: str) -> str:
 
 PROJECT_HELP = "Project directory that holds .diarist (default: the current directory)."
 
+STATUS_DESCRIPTION = (
+    'Exits 0 whether or not the project has a vault; read the "initialized" field to tell '
+    "the two apart. It is false for a directory with no vault (run diarist init) and true "
+    "once the vault's database and key are present. Exits 1 if the project path cannot "
+    "be resolved or an existing vault cannot be opened."
+)
+
 
 def build_parser() -> argparse.ArgumentParser:
     parser = DiaristArgumentParser(
@@ -178,13 +185,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     fetch_parser.add_argument("--pretty", action="store_true", help="Indent the JSON.")
 
-    for command, help_text in (
-        ("status", "Report vault state without decrypting memories"),
-        ("migrate", "Upgrade a 1.0.0 vault to the current format after an automatic backup"),
-        ("migrate-name", "Verify and rename .agentvault to .diarist"),
-        ("rotate-key", "Re-encrypt every memory under a newly generated key"),
+    for command, help_text, description in (
+        ("status", "Report vault state without decrypting memories", STATUS_DESCRIPTION),
+        (
+            "migrate",
+            "Upgrade a 1.0.0 vault to the current format after an automatic backup",
+            None,
+        ),
+        ("migrate-name", "Verify and rename .agentvault to .diarist", None),
+        ("rotate-key", "Re-encrypt every memory under a newly generated key", None),
     ):
-        lifecycle_parser = subparsers.add_parser(command, help=help_text)
+        lifecycle_parser = subparsers.add_parser(command, help=help_text, description=description)
         lifecycle_parser.add_argument("path", nargs="?", default=".", help=PROJECT_HELP)
 
     verify_parser = subparsers.add_parser(

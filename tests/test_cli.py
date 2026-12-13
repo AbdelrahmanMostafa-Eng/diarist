@@ -456,3 +456,35 @@ def test_windows_commands_are_safe_in_cmd_and_powershell(path: str, expected: st
 def test_page_numbers_take_ascii_digits_only(value: str) -> None:
     with pytest.raises(UsageError, match="must be an integer"):
         build_parser().parse_args(["fetch", "--limit", value])
+
+
+def test_status_help_documents_exit_code_and_initialized(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Callers can tell from the help alone how to detect a project with no vault."""
+    import importlib.util
+
+    with pytest.raises(SystemExit) as exit_info:
+        build_parser().parse_args(["status", "--help"])
+    assert exit_info.value.code == 0
+    help_text = " ".join(capsys.readouterr().out.split())
+    assert "Exits 0 whether or not the project has a vault" in help_text
+    assert '"initialized" field' in help_text
+
+    # The documented behaviour is the real one, before and after init.
+    assert main(["status", str(tmp_path)]) == 0
+    assert json.loads(capsys.readouterr().out)["initialized"] is False
+    assert main(["init", str(tmp_path)]) == 0
+    capsys.readouterr()
+    assert main(["status", str(tmp_path)]) == 0
+    assert json.loads(capsys.readouterr().out)["initialized"] is True
+
+    spec = importlib.util.spec_from_file_location(
+        "generate_cli_reference", REPO / "scripts" / "generate_cli_reference.py"
+    )
+    assert spec is not None and spec.loader is not None
+    generator = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(generator)
+    reference = generator.render()
+    section = reference.split("## `status`", 1)[1].split("\n## ", 1)[0]
+    assert cli_module.STATUS_DESCRIPTION in section

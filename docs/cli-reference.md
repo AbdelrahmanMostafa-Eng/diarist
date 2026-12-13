@@ -71,6 +71,8 @@ diarist fetch [-h] [--kind {decision,fact,constraint,todo,note}]
 
 Report vault state without decrypting memories.
 
+Exits 0 whether or not the project has a vault; read the "initialized" field to tell the two apart. It is false for a directory with no vault (run diarist init) and true once the vault's database and key are present. Exits 1 if the project path cannot be resolved or an existing vault cannot be opened.
+
 ```text
 diarist status [-h] [path]
 ```
