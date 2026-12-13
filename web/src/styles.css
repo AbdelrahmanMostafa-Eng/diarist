@@ -107,6 +107,10 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 
+.record .hex [data-f]:not(a) {
+  cursor: crosshair;
+}
+
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
@@ -181,6 +185,7 @@ main.wrap {
 }
 
 .site-nav a {
+  display: inline-block;
   text-decoration: none;
 }
 
@@ -220,6 +225,7 @@ main.wrap {
 
 .margin h2,
 .margin .title {
+  position: relative;
   font-stretch: 87.5%;
   font-weight: 640;
   font-size: 20px;
@@ -805,12 +811,30 @@ pre.json .ln {
 }
 
 .record-legend li {
+  position: relative;
   padding: 12px 16px 14px;
   border-top: 1px solid var(--rule);
   border-left: 1px solid var(--rule);
   font-size: 14.5px;
   line-height: 1.45;
   color: var(--ink-2);
+}
+
+/* The lower edge maps this field's offset and length in the captured row. */
+.record-legend li::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: var(--start);
+  bottom: 0;
+  width: var(--extent);
+  height: 2px;
+  background: var(--ink);
+  opacity: var(--range-visible, 0);
+  pointer-events: none;
+}
+
+.record-legend li.plain::after {
+  background: var(--signal);
 }
 
 .record-legend li:nth-child(4n + 1) {
@@ -854,6 +878,62 @@ pre.json .ln {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .record-legend li::after { transition: opacity 120ms ease-out; }
+  .dg-marker { transition: fill 120ms ease-out; }
+  .dg-crash { transition: stroke-width 120ms ease-out; }
+
+  .site-nav a {
+    position: relative;
+    transition: translate 100ms ease-out;
+  }
+
+  .site-nav a::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0.12em;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .site-nav a:hover::after,
+  .site-nav a:focus-visible::after,
+  .site-nav a[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+
+  .site-nav a:hover,
+  .site-nav a:focus-visible,
+  .site-nav a[aria-current="page"] {
+    text-decoration-line: none;
+  }
+
+  .site-nav a:active {
+    translate: 0 1px;
+  }
+
+  .margin h2[id]:target::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    bottom: -0.16em;
+    width: 100%;
+    height: 1px;
+    background: var(--rule-strong);
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: target-heading-rule 180ms ease-out forwards;
+  }
+
+  @keyframes target-heading-rule {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
   .record [data-f],
   .record-legend [data-f] {
     transition: background-color 120ms linear;
@@ -1012,17 +1092,18 @@ pre.json .ln {
 
 .dg-crash {
   stroke: var(--ink);
-  stroke-width: 1;
+  stroke-width: var(--trace-width, 1);
   stroke-dasharray: 3 3;
 }
 
 .dg-marker {
-  fill: var(--paper);
+  fill: var(--marker-paper, var(--paper));
   stroke: var(--ink);
   stroke-width: 1.5;
 }
 
 .dg text.dg-marker-text {
+  fill: var(--marker-ink, var(--ink));
   font-family: var(--sans);
   font-weight: 700;
 }
@@ -1050,7 +1131,8 @@ pre.json .ln {
   width: 20px;
   height: 20px;
   border: 1.5px solid var(--ink);
-  color: var(--ink);
+  color: var(--marker-ink, var(--ink));
+  background: var(--marker-paper, var(--paper));
   font-size: 12.5px;
   font-weight: 700;
   line-height: 17px;
