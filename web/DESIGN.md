@@ -133,8 +133,13 @@ The markup is written by `scripts/code.mjs`, tested on its own by
 
 ## Motion
 
-None by default. The only transition is the field highlight in the record view
-(120 ms background change), disabled under `prefers-reduced-motion`.
+The page rests still. Inspecting a record field highlights its bytes and shows
+its position and length along the lower edge of its legend cell. Each cell
+represents the full captured row. In the vault diagrams, pointing at a letter
+or its note emphasizes the corresponding interruption line. Activating a
+letter takes the reader to that note. The navigation underline and section
+heading rule mark the selected destination. Reduced motion keeps the field
+and diagram feedback immediate.
 
 ## Constraints
 

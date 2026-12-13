@@ -216,7 +216,7 @@ function svg(plate, mode) {
   });
   for (const crash of plate.crashes) {
     const cx = x(crash.at);
-    parts.push(`<line class="dg-crash" x1="${cx}" y1="${top - 4}" x2="${cx}" y2="${markerTop}"/>`);
+    parts.push(`<line class="dg-crash" data-point="${crash.letter}" x1="${cx}" y1="${top - 4}" x2="${cx}" y2="${markerTop}"/>`);
   }
   /** @type {string[]} */
   const labels = [];
@@ -246,18 +246,32 @@ function svg(plate, mode) {
   parts.push(...labels);
   for (const crash of plate.crashes) {
     const cx = x(crash.at);
+    parts.push(`<a class="dg-callout" data-point="${crash.letter}" href="#note-${plate.id}-${crash.letter}" aria-label="${escapeXml(plate.label)}, point ${crash.letter}: read the recovery note">`);
     parts.push(`<rect class="dg-marker" x="${cx - 10}" y="${markerTop}" width="20" height="20"/>`);
     parts.push(`<text class="dg-marker-text" x="${cx}" y="${markerTop + 14.5}" text-anchor="middle" font-size="12.5">${crash.letter}</text>`);
+    parts.push("</a>");
   }
   const titleId = `dg-${plate.id}-${mode}`;
-  return `<svg class="dg dg-${mode}" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-labelledby="${titleId}"><title id="${titleId}">${escapeXml(description(plate))}</title>${parts.join("")}</svg>`;
+  return `<svg class="dg dg-${mode}" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="${plate.crashes.length ? "group" : "img"}" aria-labelledby="${titleId}"><title id="${titleId}">${escapeXml(description(plate))}</title>${parts.join("")}</svg>`;
+}
+
+/** Bind each crash marker and its note within their own plate. */
+export function crashHighlightRules() {
+  return PLATES.flatMap((plate) => plate.crashes.map(({ letter }) => {
+    const point = `[data-point="${letter}"]`;
+    return `#path-${plate.id}:has(${point}:is(:hover, :focus-visible, :target)) ${point} {
+      --marker-paper: var(--ink);
+      --marker-ink: var(--paper);
+      --trace-width: 2;
+    }`;
+  })).join("\n");
 }
 
 /** The whole figure: one plate per path, each with what a kill at each marked point leaves. */
 export function renderPaths() {
   const plates = PLATES.map((plate) => {
     const crashes = plate.crashes.length
-      ? `<ol class="dg-notes">${plate.crashes.map((crash) => `<li><b>${crash.letter}</b><span>${crash.html}</span></li>`).join("")}</ol>`
+      ? `<ol class="dg-notes">${plate.crashes.map((crash) => `<li id="note-${plate.id}-${crash.letter}" tabindex="-1" data-point="${crash.letter}"><b>${crash.letter}</b><span>${crash.html}</span></li>`).join("")}</ol>`
       : "";
     const notes = `${crashes}${plate.note ? `<p class="dg-note">${plate.note}</p>` : ""}`;
     return `<div class="plate" id="path-${plate.id}">
