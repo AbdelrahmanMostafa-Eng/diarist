@@ -88,7 +88,7 @@ fork of it. Then:
 
 ## Reporting a security problem
 
-Private vulnerability reporting is not enabled on the GitHub repository yet.
-Until it is, open an issue that says only that you have a security report and
-asks the maintainer for a private channel. Do not put details or reproduction
-steps in a public issue.
+Send suspected vulnerabilities privately using the contact in the
+[security policy](https://github.com/AbdelrahmanMostafa-Eng/diarist/security/policy).
+Use invented data when describing the problem. Keep keys, backups and decrypted
+memories out of reports.

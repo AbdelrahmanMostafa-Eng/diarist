@@ -6,6 +6,16 @@ and [docs/recovery.md](docs/recovery.md): one lock protocol, one atomic switch
 for key changes, typed errors with safe messages, and compatibility with vaults
 and archives made by earlier releases.
 
+## Where to start
+
+Browse [good first issues](https://github.com/AbdelrahmanMostafa-Eng/diarist/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) for a first contribution or [help wanted](https://github.com/AbdelrahmanMostafa-Eng/diarist/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22) for work that needs another pair of hands. Read the latest comments. To claim an issue, leave a comment describing the part you plan to take on so others can coordinate with you.
+
+For a design question, start a [Discussion](https://github.com/AbdelrahmanMostafa-Eng/diarist/discussions) with the use case and the trade-off you want to settle. Link any related issue.
+
+## Reporting a security problem
+
+Send suspected vulnerabilities privately using the contact in [SECURITY.md](SECURITY.md). Keep report details out of public issues, discussions and pull requests.
+
 ## Setup
 
 Python 3.10 or newer:

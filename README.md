@@ -145,3 +145,9 @@ MIT. See [LICENSE](LICENSE).
 ## Contributors
 
 Codex contributed to the Diarist 2.0 migration and release verification.
+
+## Contributing and security
+
+Choose a [good first issue](https://github.com/AbdelrahmanMostafa-Eng/diarist/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) and use the [contributor guide](CONTRIBUTING.md) to set up and run the checks. Ask usage or design questions in [Discussions](https://github.com/AbdelrahmanMostafa-Eng/diarist/discussions).
+
+Read the [security model](docs/security-model.md) for the limits of vault encryption. To report a suspected vulnerability privately, follow the [security policy](SECURITY.md).
