@@ -98,7 +98,19 @@ test evidence. Keep changes focused and update the documentation in the same
 pull request. Do not include exploit steps for an unfixed problem in a public
 pull request or issue; see [docs/security-model.md](docs/security-model.md).
 
+Add a credit under **Unreleased** in [CHANGELOG.md](CHANGELOG.md) for everyone
+whose work contributed to the change. Include reports, design, documentation,
+testing and review as well as code. Give each person's preferred public name or
+handle, say what they did, and link the public issue or pull request when one
+exists. Ask privately before naming a private reporter. Respect requests for
+an anonymous credit or no public acknowledgement.
+
+Before merging, the maintainer checks the credits against the issue, commits
+and reviews and adds anyone missed, including contributors without a commit.
+
 ## Releases
+
+Move the unreleased changes and their credits into the release entry together.
 
 The version is defined once, in `src/diarist/__init__.py`. Update it and
 `CHANGELOG.md` together, run every check from a clean checkout, build with
