@@ -23,8 +23,8 @@
     "test:screens": "node tests/screenshots.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "5.3.0",
-    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource-variable/archivo": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
     "marked": "16.4.2"
   },
   "devDependencies": {
@@ -34,9 +34,9 @@
     "chrome-launcher": "1.2.3",
     "eslint": "10.16.0",
     "globals": "16.5.0",
-    "html-validate": "11.21.1",
-    "lighthouse": "13.6.0",
-    "playwright": "1.63.0",
+    "html-validate": "11.28.0",
+    "lighthouse": "13.8.0",
+    "playwright": "1.66.0",
     "typescript": "5.9.3"
   }
 }
