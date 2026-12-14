@@ -1,0 +1,5 @@
+* @AbdelrahmanMostafa-Eng
+
+# Keep the vault implementation and its documented guarantees under maintainer review.
+/src/diarist/ @AbdelrahmanMostafa-Eng
+/docs/security-model.md @AbdelrahmanMostafa-Eng

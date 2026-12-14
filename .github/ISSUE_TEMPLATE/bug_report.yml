@@ -1,0 +1,57 @@
+name: Bug report
+description: Report unexpected behavior with a disposable example.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. For a suspected vulnerability, use the [security policy](https://github.com/AbdelrahmanMostafa-Eng/diarist/security/policy).
+        Never paste keys, backups, vault files or decrypted memories. Replace private text and paths with invented values before copying commands or errors.
+  - type: input
+    id: version
+    attributes:
+      label: Diarist version
+      description: Copy the output of `diarist --version`.
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      description: Include the Python version used to run Diarist, if known.
+      placeholder: "Enter the version, or 'unknown' if the launcher never started."
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and version
+    validations:
+      required: true
+  - type: dropdown
+    id: storage
+    attributes:
+      label: Where does the vault live?
+      multiple: true
+      options:
+        - Local disk
+        - Network share
+        - Container
+        - WSL
+        - Other (describe below)
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Exact command
+      description: Use invented data. Include any setup steps needed to see the behavior.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+      description: Include the full error line with private values removed. If there was no error, describe the result.
+    validations:
+      required: true

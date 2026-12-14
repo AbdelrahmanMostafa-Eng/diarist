@@ -1,8 +1,8 @@
 // @ts-check
 /**
  * The Vercel "ignored build step" in vercel.json, run against a throwaway Git
- * repository. Vercel skips the build when the command exits 0 and builds on
- * any other exit, and it sets VERCEL_GIT_PREVIOUS_SHA to the last commit
+ * repository. Vercel skips the build when the command exits 0 and builds when
+ * it exits 1. VERCEL_GIT_PREVIOUS_SHA identifies the last commit
  * deployed from the branch (empty on its first deployment).
  *
  *   node tests/ignore-command.mjs
@@ -37,18 +37,20 @@ try {
   const deployed = commit("web/index.html", "one", "site");
   const site = commit("web/index.html", "two", "site change");
   const readme = commit("README.md", "readme", "readme only");
-  /** @param {string} name @param {string | undefined} previous @param {boolean} build */
-  const expect = (name, previous, build) => {
+  /** @param {string} name @param {string | undefined} previous @param {0 | 1} status */
+  const expect = (name, previous, status) => {
     const env = { ...process.env, VERCEL_GIT_PREVIOUS_SHA: previous ?? "" };
     const result = spawnSync("sh", ["-c", command], { cwd: join(repo, "web"), env });
-    const built = result.status !== 0;
-    if (built !== build) problems.push(`${name}: ${built ? "built" : "skipped"}, expected ${build ? "a build" : "a skip"}`);
+    if (result.error) throw result.error;
+    if (result.status !== status) {
+      problems.push(`${name}: exited ${result.status}, expected ${status}`);
+    }
   };
-  expect("first deployment of a branch", undefined, true);
-  expect("web/ changed earlier in the same push", deployed, true);
-  expect("only README.md changed since the last deployment", site, false);
-  expect("nothing changed", readme, false);
-  expect("last deployment not in the clone", "0".repeat(40), true);
+  expect("first deployment of a branch", undefined, 1);
+  expect("web/ changed earlier in the same push", deployed, 1);
+  expect("only README.md changed since the last deployment", site, 0);
+  expect("nothing changed", readme, 0);
+  expect("last deployment not in the clone", "0".repeat(40), 1);
 } finally {
   rmSync(repo, { recursive: true, force: true });
 }
