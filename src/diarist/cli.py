@@ -107,10 +107,10 @@ def _read_file_content(path_value: str) -> str:
 PROJECT_HELP = "Project directory that holds .diarist (default: the current directory)."
 
 STATUS_DESCRIPTION = (
-    'Exits 0 whether or not the project has a vault; read the "initialized" field to tell '
-    "the two apart. It is false for a directory with no vault (run diarist init) and true "
-    "once the vault's database and key are present. Exits 1 if the project path cannot "
-    "be resolved or an existing vault cannot be opened."
+    'Exits 0 with "initialized": true after opening the vault. Exits 0 with '
+    '"initialized": false if the vault or database is missing, or if neither '
+    "the current nor the pending key file exists. Exits 1 if the project path "
+    "is invalid, the storage directory is unsafe, or the vault cannot be opened."
 )
 
 

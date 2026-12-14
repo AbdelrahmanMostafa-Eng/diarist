@@ -468,12 +468,20 @@ def test_status_help_documents_exit_code_and_initialized(
         build_parser().parse_args(["status", "--help"])
     assert exit_info.value.code == 0
     help_text = " ".join(capsys.readouterr().out.split())
-    assert "Exits 0 whether or not the project has a vault" in help_text
-    assert '"initialized" field' in help_text
+    assert 'Exits 0 with "initialized": true after opening the vault.' in help_text
+    assert 'Exits 0 with "initialized": false' in help_text
+    assert "neither the current nor the pending key file exists" in help_text
+    assert "Exits 1 if the project path is invalid" in help_text
 
-    # The documented behaviour is the real one, before and after init.
     assert main(["status", str(tmp_path)]) == 0
     assert json.loads(capsys.readouterr().out)["initialized"] is False
+
+    incomplete = tmp_path / ".diarist"
+    incomplete.mkdir()
+    assert main(["status", str(tmp_path)]) == 0
+    assert json.loads(capsys.readouterr().out)["initialized"] is False
+    incomplete.rmdir()
+
     assert main(["init", str(tmp_path)]) == 0
     capsys.readouterr()
     assert main(["status", str(tmp_path)]) == 0

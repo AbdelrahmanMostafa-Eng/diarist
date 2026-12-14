@@ -13,6 +13,9 @@ All notable changes to Diarist are documented here.
 - @exitliqllm tested missing pipx and child exit forwarding in the packed npm
   launcher. [PR #45](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/45)
 
+- @pkray2012 documented the status exit codes and initialized field.
+  [PR #44](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/44)
+
 ## [2.0.0] - 2026-12-10
 
 ### Contributors
