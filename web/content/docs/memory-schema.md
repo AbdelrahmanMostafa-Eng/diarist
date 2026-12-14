@@ -72,11 +72,12 @@ up to 2^63 - 1. Treat the output as one document, not a stream.
 
 Each call applies the offset to the current matching results. With `--limit 1`,
 the first page might return a note with the text `First memory`. If you record
-`Newer memory` before fetching with `--limit 1 --offset 1`, the new note takes
-the first position and the second page returns the same memory ID as the
-first page did. Removing a matching memory between calls can make a later
-page skip a memory. To read all matches in one call, omit `--limit` and
-`--offset`.
+`Newer memory` with a later timestamp before fetching with `--limit 1 --offset 1`,
+the new note takes the first position and page two returns the same memory ID
+as page one. `record` uses one-second timestamp precision, and ties are
+ordered by descending ID, so an insert in the same second might rank lower.
+Removing a matching memory that sorted before the offset can make a later page
+skip a memory. To read all matches in one call, omit `--limit` and `--offset`.
 
 ## Encoding
 
