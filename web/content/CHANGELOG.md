@@ -7,6 +7,9 @@ All notable changes to Diarist are documented here.
 - @AbdelrahmanMostafa-Eng prepared the contribution and private reporting
   policies with assistance from Codex. [PR #41](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/41)
 
+- @Eric-Kambire documented how changes to matching memories affect fetch pages.
+  [PR #43](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/43)
+
 ## [2.0.0] - 2026-12-10
 
 ### Contributors
