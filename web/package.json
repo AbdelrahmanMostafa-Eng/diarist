@@ -25,7 +25,7 @@
   "dependencies": {
     "@fontsource-variable/archivo": "5.3.1",
     "@fontsource/ibm-plex-mono": "5.3.2",
-    "marked": "16.4.2"
+    "marked": "18.4.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
