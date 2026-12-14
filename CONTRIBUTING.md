@@ -55,6 +55,11 @@ If you change the CLI, regenerate `docs/cli-reference.md` with
 
 ## Tests
 
+With Node.js 22 and npm on `PATH`, `pytest tests/test_npm_launcher.py` packs
+and installs the local npm launcher offline, then checks missing and failing
+`pipx` commands. These tests skip when Node.js or npm is unavailable. The
+`npm-launcher` CI job separately checks the successful path with real `pipx`.
+
 Tests are split by subsystem (see the table in ARCHITECTURE.md). For a fix:
 
 1. write a test that fails on the current code for the reason the defect
