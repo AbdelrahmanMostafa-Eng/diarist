@@ -6,6 +6,16 @@ and [docs/recovery.md](docs/recovery.md): one lock protocol, one atomic switch
 for key changes, typed errors with safe messages, and compatibility with vaults
 and archives made by earlier releases.
 
+## Where to start
+
+Browse [good first issues](https://github.com/AbdelrahmanMostafa-Eng/diarist/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) for a first contribution or [help wanted](https://github.com/AbdelrahmanMostafa-Eng/diarist/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22) for work that needs another pair of hands. Read the latest comments. To claim an issue, leave a comment describing the part you plan to take on so others can coordinate with you.
+
+For a design question, start a [Discussion](https://github.com/AbdelrahmanMostafa-Eng/diarist/discussions) with the use case and the trade-off you want to settle. Link any related issue.
+
+## Reporting a security problem
+
+Send suspected vulnerabilities privately using the contact in [SECURITY.md](SECURITY.md). Keep report details out of public issues, discussions and pull requests.
+
 ## Setup
 
 Python 3.10 or newer:
@@ -44,6 +54,11 @@ If you change the CLI, regenerate `docs/cli-reference.md` with
 (see `web/README.md`).
 
 ## Tests
+
+With Node.js 22 and npm on `PATH`, `pytest tests/test_npm_launcher.py` packs
+and installs the local npm launcher offline, then checks missing and failing
+`pipx` commands. These tests skip when Node.js or npm is unavailable. The
+`npm-launcher` CI job separately checks the successful path with real `pipx`.
 
 Tests are split by subsystem (see the table in ARCHITECTURE.md). For a fix:
 
@@ -88,7 +103,19 @@ test evidence. Keep changes focused and update the documentation in the same
 pull request. Do not include exploit steps for an unfixed problem in a public
 pull request or issue; see [docs/security-model.md](docs/security-model.md).
 
+Add a credit under **Unreleased** in [CHANGELOG.md](CHANGELOG.md) for everyone
+whose work contributed to the change. Include reports, design, documentation,
+testing and review as well as code. Give each person's preferred public name or
+handle, say what they did, and link the public issue or pull request when one
+exists. Ask privately before naming a private reporter. Respect requests for
+an anonymous credit or no public acknowledgement.
+
+Before merging, the maintainer checks the credits against the issue, commits
+and reviews and adds anyone missed, including contributors without a commit.
+
 ## Releases
+
+Move the unreleased changes and their credits into the release entry together.
 
 The version is defined once, in `src/diarist/__init__.py`. Update it and
 `CHANGELOG.md` together, run every check from a clean checkout, build with

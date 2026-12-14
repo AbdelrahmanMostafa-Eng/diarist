@@ -70,6 +70,15 @@ compared after lower-casing and Unicode normalization). `--limit` (at least 1)
 and `--offset` (at least 0) page through the ordered result; both accept values
 up to 2^63 - 1. Treat the output as one document, not a stream.
 
+Each call applies the offset to the current matching results. With `--limit 1`,
+the first page might return a note with the text `First memory`. If you record
+`Newer memory` with a later timestamp before fetching with `--limit 1 --offset 1`,
+the new note takes the first position and page two returns the same memory ID
+as page one. `record` uses one-second timestamp precision, and ties are
+ordered by descending ID, so an insert in the same second might rank lower.
+Removing a matching memory that sorted before the offset can make a later page
+skip a memory. To read all matches in one call, omit `--limit` and `--offset`.
+
 ## Encoding
 
 Output is UTF-8 JSON, whatever the console's encoding. Characters that

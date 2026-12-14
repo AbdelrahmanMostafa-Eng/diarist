@@ -2,7 +2,24 @@
 
 All notable changes to Diarist are documented here.
 
+## Unreleased
+
+- @AbdelrahmanMostafa-Eng prepared the contribution and private reporting
+  policies with assistance from Codex. [PR #41](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/41)
+
+- @Eric-Kambire documented how changes to matching memories affect fetch pages.
+  [PR #43](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/43)
+
+- @exitliqllm tested missing pipx and child exit forwarding in the packed npm
+  launcher. [PR #45](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/45)
+
 ## [2.0.0] - 2026-12-10
+
+### Contributors
+
+- @AbdelrahmanMostafa-Eng prepared the Diarist migration and release. Codex
+  co-authored the rename, compatibility checks and release verification.
+  [PR #9](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/9)
 
 Agent-Vault is now Diarist. The Python distribution, module and CLI are named
 `diarist`. New vaults live in `.diarist`. Existing vaults and backup archives
@@ -22,6 +39,12 @@ from 1.0.0 and 1.1.0 retain their encryption and database formats.
    Folder renaming is independent of the existing `diarist migrate` schema upgrade.
 
 ## [1.1.0] - 2026-12-06
+
+### Contributors
+
+- @AbdelrahmanMostafa-Eng integrated the release. Claude contributed the
+  vault locking and recovery changes, crash tests and documentation.
+  [PR #2](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/2)
 
 This release makes a vault safe to share between concurrent agents and safe to
 interrupt, keeps keys out of Git, and fixes data-loss and key-exposure defects
@@ -256,6 +279,12 @@ These were found by independent reviews of the new code before release.
   is a single database file between commands.
 
 ## [1.0.0] - 2026-09-09
+
+### Contributors
+
+- @AbdelrahmanMostafa-Eng implemented the CLI, storage and lifecycle commands.
+  Claude co-authored the test suite.
+  [PR #1](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/1)
 
 This release promoted Agent-Vault from alpha and described it as a production-ready local component. It was not: 1.1.0 fixes serious defects found in it since, among them commands that could replace the database with an incomplete copy during or after a key rotation, and vault keys that `git add` could commit. The public JSON envelope remains compatible at version `1.0`; the internal SQLite schema is version `1.1`.
 
