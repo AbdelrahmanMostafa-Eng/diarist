@@ -37,6 +37,6 @@
     "html-validate": "11.28.0",
     "lighthouse": "13.8.0",
     "playwright": "1.66.0",
-    "typescript": "5.9.3"
+    "typescript": "7.0.2"
   }
 }
