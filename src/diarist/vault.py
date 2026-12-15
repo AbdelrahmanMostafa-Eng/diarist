@@ -504,6 +504,7 @@ def open_vault(
     write: bool,
     migrate: bool = True,
     strict: bool = False,
+    maintenance: bool = True,
     expected_project: str | None = None,
     create: bool = False,
     name: str | None = None,
@@ -533,7 +534,7 @@ def open_vault(
                 for suffix in SIDECAR_SUFFIXES
             ):
                 raise RecoveryRequiredError(
-                    "Recovery may be needed. Run diarist verify on a writable copy."
+                    "Recovery may be needed. Run diarist verify --repair on a writable copy."
                 )
             with _session(paths, exclusive=False, snapshot=True) as current:
                 if (
@@ -544,10 +545,11 @@ def open_vault(
                 if not write:
                     yield current
                     return
-            protect_storage(paths)
-            recover(paths)
-            if migrate:
-                migrate_locked(paths)
+            if maintenance:
+                protect_storage(paths)
+                recover(paths)
+                if migrate:
+                    migrate_locked(paths)
             with _session(paths, exclusive=True) as writable:
                 yield writable
         return

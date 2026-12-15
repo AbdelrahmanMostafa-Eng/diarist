@@ -72,6 +72,12 @@ function keepCodeWords(html) {
 
 const DOCS = [
   {
+    file: "transfer.md",
+    route: "/docs/transfer",
+    label: "Memory commands",
+    about: "Inspect and search a vault, transfer decrypted data and check the limits on import.",
+  },
+  {
     file: "api.md",
     route: "/docs/api",
     label: "Python API",
