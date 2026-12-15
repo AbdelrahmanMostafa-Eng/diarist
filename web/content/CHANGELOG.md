@@ -4,6 +4,9 @@ All notable changes to Diarist are documented here.
 
 ## Unreleased
 
+- @AbdelrahmanMostafa-Eng proposed a separate personal vault
+  with assistance from Codex. [PR #60](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/60)
+
 - @AbdelrahmanMostafa-Eng prepared the contribution and private reporting
   policies with assistance from Codex. [PR #41](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/41)
 
