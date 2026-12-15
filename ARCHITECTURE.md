@@ -5,6 +5,12 @@ daemon, service, account or network access. Each command opens the vault,
 does one thing under a lock, and exits. This document describes how, for
 version 2.0.0.
 
+## Instruction files
+
+Agent setup edits fixed paths under the project through fs. It preserves
+bytes outside a managed Markdown block. It and prompt use static guidance
+and never read stored memories. See [agent setup](docs/agents.md).
+
 ## Modules
 
 | Module | Owns |
