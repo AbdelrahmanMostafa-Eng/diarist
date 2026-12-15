@@ -5,6 +5,12 @@ daemon, service, account or network access. Each command opens the vault,
 does one thing under a lock, and exits. This document describes how, for
 version 2.0.0.
 
+## Optional MCP client access
+
+The [stdio adapter](docs/mcp.md) is a separate distribution. It validates
+requests against a fixed tool catalog. It uses the public Vault API and
+its lock boundaries. No SDK imports or transport code run in core.
+
 ## Modules
 
 | Module | Owns |
