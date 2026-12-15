@@ -72,6 +72,12 @@ function keepCodeWords(html) {
 
 const DOCS = [
   {
+    file: "mcp.md",
+    route: "/docs/mcp",
+    label: "MCP",
+    about: "Run project tools over standard input and output.",
+  },
+  {
     file: "api.md",
     route: "/docs/api",
     label: "Python API",

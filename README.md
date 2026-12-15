@@ -15,6 +15,8 @@ diarist record "Use SQLite for the local memory store" --kind decision --tag sto
 diarist fetch . --pretty
 ```
 
+For local MCP clients, see the separate [stdio package](docs/mcp.md).
+
 ## Install
 
 Diarist supports Python 3.10 or newer on Linux, macOS, and Windows. Install the CLI with [pipx](https://pipx.pypa.io/):
