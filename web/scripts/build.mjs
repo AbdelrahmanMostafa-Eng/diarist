@@ -72,6 +72,24 @@ function keepCodeWords(html) {
 
 const DOCS = [
   {
+    file: "mcp.md",
+    route: "/docs/mcp",
+    label: "MCP",
+    about: "Run project tools over standard input and output.",
+  },
+  {
+    file: "completions.md",
+    route: "/docs/completions",
+    label: "Shell completions",
+    about: "Generate completions from the parser and locate the fetch schema.",
+  },
+  {
+    file: "doctor.md",
+    route: "/docs/doctor",
+    label: "Doctor",
+    about: "Check local storage, permissions and Git exposure without decrypting memory content.",
+  },
+  {
     file: "agents.md",
     route: "/docs/agents",
     label: "Agent setup",

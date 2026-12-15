@@ -25,7 +25,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
 
 const WEB = dirname(dirname(fileURLToPath(import.meta.url)));
-const PAGES = ["/", "/docs", "/docs/quickstart", "/docs/cli", "/docs/schema", "/docs/agents", "/docs/safety", "/docs/transfer", "/docs/api", "/docs/backup", "/docs/recovery", "/docs/troubleshooting", "/security", "/changelog"];
+const PAGES = ["/", "/docs", "/docs/quickstart", "/docs/cli", "/docs/schema", "/docs/mcp", "/docs/completions", "/docs/doctor", "/docs/agents", "/docs/safety", "/docs/transfer", "/docs/api", "/docs/backup", "/docs/recovery", "/docs/troubleshooting", "/security", "/changelog"];
 const FETCH_OUTPUT = JSON.parse(readFileSync(join(WEB, "content", "record.json"), "utf8")).fetch_output.trimEnd();
 const REQUIRED_HEADERS = ["content-security-policy", "strict-transport-security", "x-content-type-options", "referrer-policy", "permissions-policy", "x-frame-options"];
 // Text must arrive compressed, as Vercel serves it and as Lighthouse measures it.

@@ -21,7 +21,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import NoReturn
 
-from . import __version__, fs
+from . import __version__, completion, fs
 from .errors import DiaristError, UsageError, ValidationError, describe_os_error
 from .gitguard import tracked_vault_files, tracked_warning
 from .lifecycle import backup, forget, migrate, migrate_name, restore, rotate_key, status, verify
@@ -304,6 +304,13 @@ def build_parser() -> argparse.ArgumentParser:
     action.add_argument("--write", action="store_true", help="Apply the previewed block.")
     action.add_argument("--remove", action="store_true", help="Remove the managed block.")
     subparsers.add_parser("prompt", help="Print the static memory guidance")
+    check = subparsers.add_parser(
+        "doctor", help="Inspect the environment and vault without decrypting"
+    )
+    check.add_argument("path", nargs="?", default=".", help=PROJECT_HELP)
+    check.add_argument("--json", action="store_true", help="Print findings as JSON.")
+    script = subparsers.add_parser("completion", help="Print a static shell completion script")
+    script.add_argument("shell", choices=completion.SHELLS, help="Target shell.")
     return parser
 
 
@@ -339,6 +346,13 @@ def _emit_with_warnings(result: dict[str, object]) -> None:
 
 
 def run(args: argparse.Namespace) -> int:
+    if args.command == "completion":
+        emit_display(completion.render(build_parser(), args.shell))
+        return 0
+    if args.command == "doctor":
+        from .doctor import doctor
+
+        return doctor(Path(args.path), as_json=args.json)
     if args.command in ("agent-setup", "prompt"):
         from .agents import PROMPT, setup
 

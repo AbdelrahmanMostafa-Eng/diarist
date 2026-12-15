@@ -4,6 +4,30 @@ All notable changes to Diarist are documented here.
 
 ## Unreleased
 
+- @AbdelrahmanMostafa-Eng proposed a read-only local viewer
+  with assistance from Codex. [PR #62](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/62)
+
+- @AbdelrahmanMostafa-Eng proposed memory relations and expiry
+  with assistance from Codex. [PR #61](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/61)
+
+- @AbdelrahmanMostafa-Eng proposed a separate personal vault
+  with assistance from Codex. [PR #60](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/60)
+
+- @AbdelrahmanMostafa-Eng proposed alternative key sources
+  with assistance from Codex. [PR #59](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/59)
+
+- @AbdelrahmanMostafa-Eng proposed optional encrypted sync
+  with assistance from Codex. [PR #58](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/58)
+
+- @AbdelrahmanMostafa-Eng added a separate stdio MCP package
+  with assistance from Codex. [PR #57](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/57)
+
+- @AbdelrahmanMostafa-Eng documented the fetch schema and added completions
+  with assistance from Codex. [PR #55](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/55)
+
+- @AbdelrahmanMostafa-Eng added read-only vault diagnostics
+  with assistance from Codex. [PR #53](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/53)
+
 - @AbdelrahmanMostafa-Eng added reversible setup for project instructions
   with assistance from Codex. [PR #56](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/56)
 
