@@ -4,6 +4,9 @@ All notable changes to Diarist are documented here.
 
 ## Unreleased
 
+- @AbdelrahmanMostafa-Eng added secret warnings and sensitivity filters
+  with assistance from Codex. [PR #54](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/54)
+
 - @AbdelrahmanMostafa-Eng added memory inspection, search and transfer
   with assistance from Codex. [PR #52](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/52)
 
