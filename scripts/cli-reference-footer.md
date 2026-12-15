@@ -2,7 +2,7 @@
 
 | Code | Meaning |
 | --- | --- |
-| `0` | Success. Standard output holds exactly one JSON document. |
+| `0` | Success. Doctor prints findings as text unless --json is requested. Other commands print JSON. |
 | `1` | Operational failure (missing or damaged vault, busy lock, refused path). One `diarist: error: ...` line on standard error. |
 | `2` | Malformed usage (unknown option, missing argument, invalid number). |
 | `130` | Interrupted with Ctrl+C. Each change to the vault is atomic, so the vault is consistent, but the command may have finished only some of its steps (for example an upgrade or a backup); `status` and `fetch` show the result. |

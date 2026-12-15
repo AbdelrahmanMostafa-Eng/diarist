@@ -49,6 +49,57 @@ def durable_step(name: str) -> None:
     """
 
 
+def inspect_regular(path: Path) -> None:
+    reject_link(path, "Inspection target")
+    info = os.lstat(path)
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise ValidationError("Expected a single regular file")
+
+
+def mount_info(path: Path) -> str:
+    """Return a best-effort local mount type, without writing a test file."""
+    if sys.platform == "win32":  # pragma: windows-only
+        import ctypes
+
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        root = ctypes.create_unicode_buffer(32768)
+        kind = ctypes.create_unicode_buffer(256)
+        if kernel.GetVolumePathNameW(str(path), root, len(root)):
+            if kernel.GetDriveTypeW(root) == 4:
+                return "remote"
+            if kernel.GetVolumeInformationW(root, None, 0, None, None, None, kind, len(kind)):
+                return kind.value
+        return "unknown"
+    if sys.platform == "darwin":  # pragma: darwin-only
+        import subprocess
+
+        result = subprocess.run(["/sbin/mount"], capture_output=True, timeout=5, check=True)
+        entries = []
+        for line in os.fsdecode(result.stdout).splitlines():
+            left, sep, right = line.rpartition(" (")
+            if sep and " on " in left:
+                entries.append((Path(left.split(" on ", 1)[1]), right.rstrip(")").split(",")[0]))
+        return closest_mount(path, entries)
+    return linux_mount(
+        path, Path("/proc/self/mountinfo").read_text(errors="replace")
+    )  # pragma: posix-only
+
+
+def closest_mount(path: Path, entries: list[tuple[Path, str]]) -> str:
+    matches = [(len(base.parts), kind) for base, kind in entries if path.is_relative_to(base)]
+    return max(matches, default=(0, "unknown"))[1]
+
+
+def linux_mount(path: Path, table: str) -> str:
+    entries = []
+    for line in table.splitlines():
+        row, separator, tail = line.partition(" - ")
+        if separator and len(row.split()) >= 5 and tail.split():
+            base = row.split()[4].replace(r"\040", " ").replace(r"\134", chr(92))
+            entries.append((Path(base), tail.split()[0]))
+    return closest_mount(path, entries)
+
+
 def present(path: Path) -> bool:
     """Check an entry without following links or treating access errors as absence."""
     try:

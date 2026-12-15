@@ -38,6 +38,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal, overload
 
 from . import db, fs, schema
 from .crypto import (
@@ -497,6 +498,20 @@ def _keep_rollback_journal(paths: VaultPaths) -> None:
             db.set_rollback_journal(connection)
 
 
+@dataclass(frozen=True)
+class Inspection:
+    paths: VaultPaths
+    version: schema.Version
+
+
+@overload
+@contextmanager
+def open_vault(
+    root: Path | VaultPaths, *, write: Literal[False], inspect_only: Literal[True]
+) -> Iterator[Inspection]: ...
+
+
+@overload
 @contextmanager
 def open_vault(
     root: Path | VaultPaths,
@@ -507,7 +522,22 @@ def open_vault(
     expected_project: str | None = None,
     create: bool = False,
     name: str | None = None,
-) -> Iterator[Session]:
+    inspect_only: Literal[False] = False,
+) -> Iterator[Session]: ...
+
+
+@contextmanager
+def open_vault(
+    root: Path | VaultPaths,
+    *,
+    write: bool,
+    migrate: bool = True,
+    strict: bool = False,
+    expected_project: str | None = None,
+    create: bool = False,
+    name: str | None = None,
+    inspect_only: bool = False,
+) -> Iterator[Session | Inspection]:
     """Open a vault under the lock: shared for readers, exclusive for writers.
 
     Readers never change memories or the format (their connection is
@@ -517,6 +547,10 @@ def open_vault(
     takes a fresh shared lock and re-reads the state.
     """
     paths = root if isinstance(root, VaultPaths) else vault_paths(root)
+    if inspect_only:
+        strict = True
+        if write or create:
+            raise ValidationError("Inspection is read-only")
     if create:
         expected_project = initialize(paths.root, name)["project_id"]
     if strict or expected_project is not None:
@@ -527,6 +561,8 @@ def open_vault(
             raise RecoveryRequiredError(
                 "No existing vault lock. Check the project and run diarist status first."
             )
+        if inspect_only:
+            fs.inspect_regular(paths.lock)
         with VaultLock(paths.storage, exclusive=write, create=False):
             if legacy_rotation_dirs(paths) or any(
                 fs.present(paths.db.with_name(paths.db.name + suffix))
@@ -535,6 +571,13 @@ def open_vault(
                 raise RecoveryRequiredError(
                     "Recovery may be needed. Run diarist verify on a writable copy."
                 )
+            if inspect_only:
+                fs.inspect_regular(paths.db)
+                with db.connect(paths.db, snapshot=True) as conn:
+                    version = schema.check_supported(schema.read_version(conn))
+                    schema.check_shape(conn, version)
+                    yield Inspection(paths, version)
+                return
             with _session(paths, exclusive=False, snapshot=True) as current:
                 if (
                     expected_project is not None

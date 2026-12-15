@@ -102,6 +102,13 @@ TRACKED_WARNING = (
 )
 
 
+def ignored(root: Path, path: Path) -> bool | None:
+    result = _git(["check-ignore", "-q", "--no-index", "--", str(path.relative_to(root))], root)
+    if result is None or result.returncode not in (0, 1):
+        return None
+    return result.returncode == 0
+
+
 def tracked_warning(tracked: list[str]) -> str:
     """The warning for ``tracked``, naming a command that removes exactly those paths."""
     tops = sorted({item.split("/", 1)[0] for item in tracked})
