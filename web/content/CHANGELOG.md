@@ -4,6 +4,9 @@ All notable changes to Diarist are documented here.
 
 ## Unreleased
 
+- @AbdelrahmanMostafa-Eng added a separate stdio MCP package
+  with assistance from Codex. [PR #57](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/57)
+
 - @AbdelrahmanMostafa-Eng added the typed vault API and tested scoped reads
   with assistance from Codex. [PR #51](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/51)
 
