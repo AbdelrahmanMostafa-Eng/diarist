@@ -440,7 +440,9 @@ class ExternalFile:
         with self._staged(data) as (stage, src):
             if not _same_entry(self.info(), expected):
                 raise ValidationError("File changed before publish")
-            if expected is not None and preserve and self.directory is None:  # pragma: windows-only
+            if (
+                sys.platform == "win32" and expected is not None and preserve
+            ):  # pragma: windows-only
                 import ctypes
 
                 kernel = ctypes.WinDLL("kernel32", use_last_error=True)
