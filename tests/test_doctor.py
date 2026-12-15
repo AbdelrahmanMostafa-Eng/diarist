@@ -35,6 +35,22 @@ def test_no_writes_keys_or_recovery(project, monkeypatch):
     assert tree_digest(project) == before
 
 
+def test_display_and_changed_file(project, monkeypatch):
+    monkeypatch.setattr(fs, "mount_info", lambda root: "sample\u200b\u202e\x1b")
+    message = diagnose(project)[2]["message"]
+    assert message.isascii() and "\x1b" not in message
+    assert r"\u200b" in message and r"\u202e" in message
+    inspect = fs.inspect_regular
+
+    def changed(path):
+        if path.name == "context.key":
+            (project / "alias").hardlink_to(path)
+        inspect(path)
+
+    monkeypatch.setattr(fs, "inspect_regular", changed)
+    assert diagnose(project)[-1]["severity"] == "error"
+
+
 def test_incomplete_and_busy(project, tmp_path, monkeypatch):
     monkeypatch.setenv("DIARIST_LOCK_TIMEOUT", "0")
     storage = project / ".diarist"

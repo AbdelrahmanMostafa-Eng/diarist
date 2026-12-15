@@ -18,7 +18,8 @@ def diagnose(root: Path) -> list[dict[str, str]]:
     results = []
 
     def add(code: str, message: str, severity: str = "info", fix: str = "No action needed") -> None:
-        results.append(dict(code=code, message=safe_text(message), severity=severity, fix=fix))
+        visible = safe_text(message).encode("ascii", "backslashreplace").decode("ascii")
+        results.append(dict(code=code, message=visible, severity=severity, fix=fix))
 
     add(
         "runtime",
