@@ -242,14 +242,45 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Install both local distributions
         run: |
-          python -m pip install pip==26.2.1
+            python -m pip install pip==26.2.1 setuptools==84.2.1
           python -m pip install --uploaded-prior-to 2026-12-01T00:00:00Z -c packages/diarist-mcp/constraints.txt . ./packages/diarist-mcp pytest
       - name: Exercise installed server with the official client
         run: python -m pytest packages/diarist-mcp/tests
-      - name: Audit installed dependencies
+      - name: Locate the tested packages
+        shell: python
         run: |
-          python -m pip install --uploaded-prior-to 2026-12-01T00:00:00Z pip-audit==2.10.1
+          import os
+          import sysconfig
+          from pathlib import Path
+
+          target = Path(os.environ["RUNNER_TEMP"]) / "mcp-package-paths.txt"
+          paths = {sysconfig.get_path(key) for key in ("purelib", "platlib")}
+          target.write_text("\n".join(sorted(paths)), encoding="utf-8")
+
+      # The audited filelock release used by pip-audit requires Python 3.11+.
+      - name: Set up Python for the auditor
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Audit the tools and the installed test environment
+        run: |
+          python -m pip install pip==26.2.1
+          python -m pip install --uploaded-prior-to 2026-12-01T00:00:00Z pip-audit==2.10.1 filelock==4.3.2
           python -m pip_audit
+      - name: Audit tested packages on their original installation paths
+        shell: python
+        run: |
+          import os
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          target = Path(os.environ["RUNNER_TEMP"]) / "mcp-package-paths.txt"
+          paths = target.read_text(encoding="utf-8").splitlines()
+          assert paths and all(Path(path).is_dir() for path in paths)
+          assert any((Path(path) / "diarist_mcp.py").is_file() for path in paths)
+          args = [arg for path in paths for arg in ("--path", path)]
+          subprocess.run([sys.executable, "-m", "pip_audit", *args], check=True)
 
   website:
     name: Website (build, lint, links, accessibility, Lighthouse)
