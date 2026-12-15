@@ -43,6 +43,7 @@ def _target(root: Path, agent: str, remove: bool) -> Path:
     file = root / TARGETS[agent]
     shadows = {
         "codex": ("AGENTS.override.md",),
+        "cline": (".cline/rules",),
         "zed": (
             ".rules",
             ".cursorrules",
@@ -77,6 +78,19 @@ def _block(newline: str, origin: str) -> bytes:
     ).encode()
 
 
+def _unfinished_fence(text: str) -> bool:
+    opening = ""
+    for line in text.splitlines():
+        match = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+        if match:
+            marker, rest = match.groups()
+            if not opening:
+                opening = marker
+            elif marker.startswith(opening) and not rest.strip():
+                opening = ""
+    return bool(opening)
+
+
 def _edit(data: bytes, exists: bool, remove: bool) -> tuple[bytes, bool]:
     try:
         text = data.decode("utf-8-sig")
@@ -98,11 +112,7 @@ def _edit(data: bytes, exists: bool, remove: bool) -> tuple[bytes, bool]:
         raise ValidationError("Ambiguous or edited Diarist block. Review it manually")
     if remove:
         return data, False
-    if (
-        text.startswith("---")
-        or len(re.findall(r"(?m)^ {0,3}(?:`{3,}|~{3,})", text)) % 2
-        or text.count("<!--") != text.count("-->")
-    ):
+    if text.startswith("---") or _unfinished_fence(text) or text.count("<!--") != text.count("-->"):
         raise ValidationError("Conditional or unfinished instructions need manual review")
     newline = "\r\n" if "\r\n" in text else "\n"
     return data + _block(newline, "existing" if exists else "created"), False

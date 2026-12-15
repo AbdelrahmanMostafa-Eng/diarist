@@ -65,6 +65,19 @@ def test_refusals(tmp_path):
     assert setup(tmp_path, "cline", write=False, remove=True)["action"] == "unchanged"
 
 
+def test_alternative_and_unclosed_context(tmp_path):
+    (tmp_path / ".cline" / "rules").mkdir(parents=True)
+    with pytest.raises(ValidationError):
+        setup(tmp_path, "cline", write=True, remove=False)
+    assert not (tmp_path / ".clinerules").exists()
+    p = tmp_path / "AGENTS.md"
+    p.write_bytes(b"~~~~\n~~~\n")
+    with pytest.raises(ValidationError):
+        setup(tmp_path, "codex", write=True, remove=False)
+    p.write_bytes(b"~~~~\n~~~\n~~~~~\n")
+    assert setup(tmp_path, "codex", write=False, remove=False)["action"] == "preview"
+
+
 def test_cli_and_crashes(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     assert "untrusted" in run_cli("prompt").stdout
