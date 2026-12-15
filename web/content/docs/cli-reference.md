@@ -6,7 +6,7 @@ Generated from the argument parser of diarist 2.0.0.
 
 ```text
 diarist [-h] [--version]
-        {init,record,fetch,status,migrate,migrate-name,rotate-key,verify,forget,backup,restore}
+        {init,record,fetch,status,migrate,migrate-name,rotate-key,verify,forget,backup,restore,completion}
         ...
 ```
 
@@ -171,11 +171,23 @@ diarist restore [-h] [--path PATH] [--force] archive
 | `--path` `PATH` | Project directory to restore into (created if missing). |
 | `--force` | Replace an existing vault; the replaced vault is kept in `.diarist/backups`. |
 
+## `completion`
+
+Print a static shell completion script.
+
+```text
+diarist completion [-h] {bash,zsh,fish,powershell}
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `SHELL` | Target shell. One of `bash`, `zsh`, `fish`, `powershell`. |
+
 ## Exit codes and output
 
 | Code | Meaning |
 | --- | --- |
-| `0` | Success. Standard output holds exactly one JSON document. |
+| `0` | Success. Completion prints a shell script. Other commands print JSON. |
 | `1` | Operational failure (missing or damaged vault, busy lock, refused path). One `diarist: error: ...` line on standard error. |
 | `2` | Malformed usage (unknown option, missing argument, invalid number). |
 | `130` | Interrupted with Ctrl+C. Each change to the vault is atomic, so the vault is consistent, but the command may have finished only some of its steps (for example an upgrade or a backup); `status` and `fetch` show the result. |

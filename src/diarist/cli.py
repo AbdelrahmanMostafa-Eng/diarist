@@ -21,7 +21,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import NoReturn
 
-from . import __version__, fs
+from . import __version__, completion, fs
 from .errors import DiaristError, UsageError, ValidationError, describe_os_error
 from .gitguard import tracked_vault_files, tracked_warning
 from .lifecycle import backup, forget, migrate, migrate_name, restore, rotate_key, status, verify
@@ -239,6 +239,8 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Replace an existing vault; the replaced vault is kept in .diarist/backups.",
     )
+    script = subparsers.add_parser("completion", help="Print a static shell completion script")
+    script.add_argument("shell", choices=completion.SHELLS, help="Target shell.")
     return parser
 
 
@@ -274,6 +276,11 @@ def _emit_with_warnings(result: dict[str, object]) -> None:
 
 
 def run(args: argparse.Namespace) -> int:
+    if args.command == "completion":
+        from .output import emit_display
+
+        emit_display(completion.render(build_parser(), args.shell))
+        return 0
     if args.command == "init":
         root = normalize_root(Path(args.path))
         project = initialize(root, validate_project_name(args.name))

@@ -42,7 +42,7 @@ With Node.js and pipx on your PATH, `npx diarist --help` runs the matching Pytho
 | `diarist rotate-key [PATH]` | Re-encrypt every memory under a new key. |
 | `diarist forget ID [--path PATH]` | Permanently delete one memory. |
 
-Success prints one JSON document and exits 0. Failures print one
+Completion prints a shell script. Other commands print one JSON document on success. Failures print one
 `diarist: error: ...` line and exit 1 (2 for malformed usage, 130 for
 Ctrl+C), never a traceback, key or plaintext. The full reference is
 [docs/cli-reference.md](docs/cli-reference.md), generated from the parser.
@@ -101,7 +101,8 @@ Rotating the key does not protect memories that were already committed.
 
 - [Quick start](docs/quickstart.md)
 - [CLI reference](docs/cli-reference.md)
-- [JSON schema](docs/memory-schema.md)
+- [JSON schema](docs/memory-schema.md) and [machine-readable schema](docs/schema/fetch-1.0.json)
+- [Shell completions](docs/completions.md)
 - [Backup and restore](docs/backup-and-restore.md)
 - [Recovery](docs/recovery.md)
 - [Troubleshooting](docs/troubleshooting.md)
