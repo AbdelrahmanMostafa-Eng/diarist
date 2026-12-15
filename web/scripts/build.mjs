@@ -72,6 +72,12 @@ function keepCodeWords(html) {
 
 const DOCS = [
   {
+    file: "api.md",
+    route: "/docs/api",
+    label: "Python API",
+    about: "Open a vault from Python, read a page and handle failures.",
+  },
+  {
     file: "quickstart.md",
     route: "/docs/quickstart",
     label: "Quick start",
