@@ -4,6 +4,9 @@ All notable changes to Diarist are documented here.
 
 ## Unreleased
 
+- @AbdelrahmanMostafa-Eng proposed memory relations and expiry
+  with assistance from Codex. [PR #61](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/61)
+
 - @AbdelrahmanMostafa-Eng prepared the contribution and private reporting
   policies with assistance from Codex. [PR #41](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/41)
 
