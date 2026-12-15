@@ -72,6 +72,12 @@ function keepCodeWords(html) {
 
 const DOCS = [
   {
+    file: "safety.md",
+    route: "/docs/safety",
+    label: "Safety controls",
+    about: "Reduce unintended disclosure on record and filter reads by sensitivity.",
+  },
+  {
     file: "transfer.md",
     route: "/docs/transfer",
     label: "Memory commands",

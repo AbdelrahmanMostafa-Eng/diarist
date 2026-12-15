@@ -104,6 +104,7 @@ Rotating the key does not protect memories that were already committed.
 - [JSON schema](docs/memory-schema.md)
 - [Python API](docs/api.md)
 - [Inspect and transfer memories](docs/transfer.md)
+- [Safety controls](docs/safety.md)
 - [Backup and restore](docs/backup-and-restore.md)
 - [Recovery](docs/recovery.md)
 - [Troubleshooting](docs/troubleshooting.md)
