@@ -46,6 +46,9 @@ All notable changes to Diarist are documented here.
 - @pkray2012 documented the status exit codes and initialized field.
   [PR #44](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/44)
 
+- @AbdelrahmanMostafa-Eng proposed a read-only local viewer
+  with assistance from Codex. [PR #62](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/62)
+
 ## [2.0.0] - 2026-12-10
 
 ### Contributors
