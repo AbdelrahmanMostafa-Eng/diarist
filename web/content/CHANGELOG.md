@@ -34,6 +34,9 @@ All notable changes to Diarist are documented here.
 - @Eric-Kambire documented how changes to matching memories affect fetch pages.
   [PR #43](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/43)
 
+- @AbdelrahmanMostafa-Eng proposed a separate personal vault
+  with assistance from Codex. [PR #60](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/60)
+
 - @exitliqllm tested missing pipx and child exit forwarding in the packed npm
   launcher. [PR #45](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/45)
 
