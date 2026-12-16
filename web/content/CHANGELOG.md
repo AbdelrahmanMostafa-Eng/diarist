@@ -10,6 +10,9 @@ All notable changes to Diarist are documented here.
 - @AbdelrahmanMostafa-Eng added memory inspection, search and transfer
   with assistance from Codex. [PR #52](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/52)
 
+- @AbdelrahmanMostafa-Eng documented the installation matrix
+  with assistance from Codex. [PR #65](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/65)
+
 - @AbdelrahmanMostafa-Eng added the typed vault API and tested scoped reads
   with assistance from Codex. [PR #51](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/51)
 
