@@ -49,6 +49,15 @@ def durable_step(name: str) -> None:
     """
 
 
+def present(path: Path) -> bool:
+    """Check an entry without following links or treating access errors as absence."""
+    try:
+        os.lstat(path)
+    except FileNotFoundError:
+        return False
+    return True
+
+
 def is_link(path: Path) -> bool:
     """Return whether ``path`` is a symlink or a Windows reparse point (junction)."""
     try:

@@ -102,6 +102,7 @@ Rotating the key does not protect memories that were already committed.
 - [Quick start](docs/quickstart.md)
 - [CLI reference](docs/cli-reference.md)
 - [JSON schema](docs/memory-schema.md)
+- [Python API](docs/api.md)
 - [Backup and restore](docs/backup-and-restore.md)
 - [Recovery](docs/recovery.md)
 - [Troubleshooting](docs/troubleshooting.md)

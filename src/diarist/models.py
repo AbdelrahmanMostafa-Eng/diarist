@@ -21,9 +21,9 @@ class Memory:
 
     id: str
     kind: str
-    content: str
-    tags: tuple[str, ...] = field(default_factory=tuple)
-    source: str | None = None
+    content: str = field(repr=False)
+    tags: tuple[str, ...] = field(default_factory=tuple, repr=False)
+    source: str | None = field(default=None, repr=False)
     sensitivity: str = "normal"
     created_at: str = field(default_factory=utc_now)
 
