@@ -72,6 +72,12 @@ function keepCodeWords(html) {
 
 const DOCS = [
   {
+    file: "completions.md",
+    route: "/docs/completions",
+    label: "Shell completions",
+    about: "Generate completions from the parser and locate the fetch schema.",
+  },
+  {
     file: "doctor.md",
     route: "/docs/doctor",
     label: "Doctor",

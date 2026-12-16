@@ -7,7 +7,7 @@ import { chromium } from "playwright";
 
 const WEB = fileURLToPath(new URL("..", import.meta.url));
 const PORT = 4176;
-const PAGES = ["/", "/docs", "/docs/quickstart", "/docs/cli", "/docs/schema", "/docs/doctor", "/docs/agents", "/docs/safety", "/docs/transfer", "/docs/api", "/docs/backup", "/docs/recovery", "/docs/troubleshooting", "/security", "/changelog", "/404"];
+const PAGES = ["/", "/docs", "/docs/quickstart", "/docs/cli", "/docs/schema", "/docs/completions", "/docs/doctor", "/docs/agents", "/docs/safety", "/docs/transfer", "/docs/api", "/docs/backup", "/docs/recovery", "/docs/troubleshooting", "/security", "/changelog", "/404"];
 const WIDTHS = [326, 412, 600, 1350];
 
 const server = spawn(process.execPath, ["scripts/serve.mjs", "dist", String(PORT)], { cwd: WEB, stdio: ["ignore", "ignore", "pipe"] });

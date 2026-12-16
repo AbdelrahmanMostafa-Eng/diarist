@@ -17,6 +17,8 @@ diarist fetch . --pretty
 
 [Doctor](docs/doctor.md)
 
+[Completions](docs/completions.md) and [fetch schema](docs/schema/fetch-1.0.json)
+
 ## Install
 
 Diarist supports Python 3.10 or newer on Linux, macOS, and Windows. Install the CLI with [pipx](https://pipx.pypa.io/):
@@ -47,7 +49,7 @@ environment, a container example and the results on Windows.
 | `diarist rotate-key [PATH]` | Re-encrypt every memory under a new key. |
 | `diarist forget ID [--path PATH]` | Permanently delete one memory. |
 
-Successful commands exit 0. List, show, search and `fetch --format markdown` print labeled data. Doctor prints findings and accepts `--json`. Prompt prints text. Other commands print JSON. Failures print one
+Successful commands exit 0. List, show, search and `fetch --format markdown` print labeled data. Doctor prints findings and accepts `--json`. Completion prints a shell script. Prompt prints text. Other commands print JSON. Failures print one
 `diarist: error: ...` line and exit 1 (2 for malformed usage, 130 for
 Ctrl+C), never a traceback, key or plaintext. The full reference is
 [docs/cli-reference.md](docs/cli-reference.md), generated from the parser.
