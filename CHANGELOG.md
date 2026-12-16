@@ -7,6 +7,18 @@ All notable changes to Diarist are documented here.
 - @AbdelrahmanMostafa-Eng added read-only vault diagnostics
   with assistance from Codex. [PR #53](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/53)
 
+- @AbdelrahmanMostafa-Eng added compact JSON and fenced Markdown to fetch
+  with assistance from Codex. [PR #64](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/64)
+
+- @AbdelrahmanMostafa-Eng added reversible setup for project instructions
+  with assistance from Codex. [PR #56](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/56)
+
+- @AbdelrahmanMostafa-Eng added secret warnings and sensitivity filters
+  with assistance from Codex. [PR #54](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/54)
+
+- @AbdelrahmanMostafa-Eng added memory inspection, search and transfer
+  with assistance from Codex. [PR #52](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/52)
+
 - @AbdelrahmanMostafa-Eng added the typed vault API and tested scoped reads
   with assistance from Codex. [PR #51](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/51)
 
