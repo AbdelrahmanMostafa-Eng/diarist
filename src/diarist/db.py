@@ -92,7 +92,7 @@ def _configure(connection: sqlite3.Connection, *, read_only: bool) -> None:
 
 @contextmanager
 def connect(
-    path: Path, *, create: bool = False, read_only: bool = False
+    path: Path, *, create: bool = False, read_only: bool = False, snapshot: bool = False
 ) -> Iterator[sqlite3.Connection]:
     """Open, configure, yield and always close a connection.
 
@@ -106,7 +106,10 @@ def connect(
         raise RepositoryError("Diarist repository is incomplete; restore or reinitialize it")
     try:
         connection = sqlite3.connect(
-            _uri(path, "rwc" if create else "rw"),
+            # Only for a sidecar-free database held stable by the operation lock.
+            _uri(path, "ro") + "&immutable=1"
+            if snapshot
+            else _uri(path, "rwc" if create else "rw"),
             uri=True,
             timeout=SQLITE_TIMEOUT_SECONDS,
             isolation_level=None,
@@ -114,7 +117,7 @@ def connect(
     except sqlite3.Error as exc:
         raise _translate_at(exc, path) from exc
     try:
-        _configure(connection, read_only=read_only)
+        _configure(connection, read_only=read_only or snapshot)
         yield connection
     except sqlite3.Error as exc:
         raise _translate_at(exc, path) from exc
