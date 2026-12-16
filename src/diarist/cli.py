@@ -26,7 +26,7 @@ from .errors import DiaristError, UsageError, ValidationError, describe_os_error
 from .gitguard import tracked_vault_files, tracked_warning
 from .lifecycle import backup, forget, migrate, migrate_name, restore, rotate_key, status, verify
 from .models import MEMORY_KINDS, SENSITIVITY_LEVELS, Memory, utc_now
-from .output import emit_error, emit_json, emit_warning
+from .output import emit_display, emit_error, emit_json, emit_warning
 from .storage import add_memory, fetch_state, initialize
 from .validation import (
     MAX_CONTENT_LENGTH,
@@ -165,9 +165,24 @@ def build_parser() -> argparse.ArgumentParser:
         help="A label kept inside the encrypted payload; every memory is encrypted either way.",
     )
     record_parser.add_argument("--path", default=".", help=PROJECT_HELP)
+    guard_mode = record_parser.add_mutually_exclusive_group()
+    guard_mode.add_argument(
+        "--strict-secrets",
+        dest="guard",
+        action="store_const",
+        const="strict",
+        help="Refuse likely secrets before writing.",
+    )
+    guard_mode.add_argument(
+        "--allow-secrets",
+        dest="guard",
+        action="store_const",
+        const="off",
+        help="Disable secret detection for this write.",
+    )
 
     fetch_parser = subparsers.add_parser(
-        "fetch", help="Print project metadata and matching memories as JSON"
+        "fetch", help="Print project metadata and matching memories"
     )
     fetch_parser.add_argument("path", nargs="?", default=".", help=PROJECT_HELP)
     fetch_parser.add_argument("--kind", choices=MEMORY_KINDS, help="Only memories of this kind.")
@@ -183,7 +198,53 @@ def build_parser() -> argparse.ArgumentParser:
         default=0,
         help="Skip this many matching memories first.",
     )
-    fetch_parser.add_argument("--pretty", action="store_true", help="Indent the JSON.")
+    fetch_parser.add_argument(
+        "--format",
+        choices=("json", "compact", "markdown"),
+        default="json",
+        help="Choose standard JSON, compact JSON or fenced Markdown.",
+    )
+    fetch_parser.add_argument("--pretty", action="store_true", help="Indent standard JSON only.")
+    ceiling_help = "Include memories up to this sensitivity before paging."
+    fetch_parser.add_argument("--max-sensitivity", choices=SENSITIVITY_LEVELS, help=ceiling_help)
+
+    for command, summary in (
+        ("list", "List memory metadata"),
+        ("show", "Show a memory in a page"),
+        ("search", "Search decrypted content locally"),
+    ):
+        view = subparsers.add_parser(command, help=summary)
+        if command == "list":
+            view.add_argument("path", nargs="?", default=".", help=PROJECT_HELP)
+        else:
+            view.add_argument("--path", default=".", help=PROJECT_HELP)
+            if command == "show":
+                view.add_argument("id", help="Memory identifier.")
+            else:
+                view.add_argument(
+                    "query", help="Case-insensitive substring visible in shell history."
+                )
+        view.add_argument("--kind", choices=MEMORY_KINDS, help="Filter by kind.")
+        view.add_argument("--tag", help="Filter by tag.")
+        if command != "show":
+            view.add_argument("--max-sensitivity", choices=SENSITIVITY_LEVELS, help=ceiling_help)
+        view.add_argument("--limit", type=_integer(1, "limit"), help="Maximum matching rows.")
+        view.add_argument("--offset", type=_integer(0, "offset"), default=0, help="Rows to skip.")
+
+    for command, summary in (
+        ("export", "Write decrypted memory data"),
+        ("import", "Import a Diarist JSON export"),
+    ):
+        transfer = subparsers.add_parser(command, help=summary)
+        transfer.add_argument("file", help="Regular file outside the vault.")
+        transfer.add_argument("--path", default=".", help=PROJECT_HELP)
+        if command == "export":
+            transfer.add_argument(
+                "--format", choices=("json", "markdown"), required=True, help="File format."
+            )
+            transfer.add_argument(
+                "--force", action="store_true", help="Replace an existing Diarist export."
+            )
 
     for command, help_text, description in (
         ("status", "Report vault state without decrypting memories", STATUS_DESCRIPTION),
@@ -239,6 +300,21 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Replace an existing vault; the replaced vault is kept in .diarist/backups.",
     )
+    from .agents import TARGETS
+
+    configure = subparsers.add_parser("agent-setup", help="Preview or edit project instructions")
+    configure.add_argument(
+        "--agent", choices=tuple(TARGETS), default="codex", help="Instruction reader."
+    )
+    action = configure.add_mutually_exclusive_group()
+    action.add_argument("--write", action="store_true", help="Apply the previewed block.")
+    action.add_argument("--remove", action="store_true", help="Remove the managed block.")
+    subparsers.add_parser("prompt", help="Print the static memory guidance")
+    check = subparsers.add_parser(
+        "doctor", help="Inspect the environment and vault without decrypting"
+    )
+    check.add_argument("path", nargs="?", default=".", help=PROJECT_HELP)
+    check.add_argument("--json", action="store_true", help="Print findings as JSON.")
     script = subparsers.add_parser("completion", help="Print a static shell completion script")
     script.add_argument("shell", choices=completion.SHELLS, help="Target shell.")
     return parser
@@ -276,9 +352,19 @@ def _emit_with_warnings(result: dict[str, object]) -> None:
 
 
 def run(args: argparse.Namespace) -> int:
-    if args.command == "completion":
-        from .output import emit_display
+    if args.command in ("agent-setup", "prompt"):
+        from .agents import PROMPT, setup
 
+        if args.command == "prompt":
+            emit_display(PROMPT)
+        else:
+            emit_json(setup(Path.cwd(), args.agent, write=args.write, remove=args.remove))
+        return 0
+    if args.command == "doctor":
+        from .doctor import doctor
+
+        return doctor(Path(args.path), as_json=args.json)
+    if args.command == "completion":
         emit_display(completion.render(build_parser(), args.shell))
         return 0
     if args.command == "init":
@@ -300,12 +386,85 @@ def run(args: argparse.Namespace) -> int:
             created_at=utc_now(),
         )
         root = normalize_root(Path(args.path))
+        from .safety import guard
+
+        mode = args.guard or os.environ.get("DIARIST_SECRET_GUARD", "warn")
+        for category in guard(memory, mode):
+            emit_warning("Possible secret: " + category + ". Recording as requested.")
         add_memory(root, memory)
         emit_json({"status": "recorded", "memory": memory.to_dict()}, pretty=True)
         _warn_if_tracked(root)
         return 0
 
+    if args.command in ("list", "show", "search"):
+        from . import vault
+        from .transfer import display
+        from .validation import validate_memory_id
+
+        with vault.open_vault(Path(args.path), write=False, strict=True) as session:
+            rows = vault.query_memories(
+                session,
+                kind=args.kind,
+                tag=None if args.tag is None else validate_tags((args.tag,))[0],
+                limit=args.limit,
+                offset=args.offset,
+                query_text=validate_content(args.query) if args.command == "search" else None,
+                max_sensitivity=getattr(args, "max_sensitivity", None),
+            )
+        if args.command == "show":
+            wanted = validate_memory_id(args.id)
+            rows = [m for m in rows if m.id == wanted]
+            if not rows:
+                raise ValidationError("No matching memory in this page")
+        emit_display(display(tuple(rows), brief=args.command == "list"))
+        return 0
+
+    if args.command in ("export", "import"):
+        from .transfer import export_file, import_file
+
+        root = normalize_root(Path(args.path))
+        if args.command == "export":
+            count = export_file(
+                root, Path(args.file), markdown=args.format == "markdown", force=args.force
+            )
+            emit_json({"exported": count})
+        else:
+            emit_json(import_file(root, Path(args.file)))
+        return 0
+
     if args.command == "fetch":
+        if args.pretty and args.format != "json":
+            raise UsageError("--pretty requires --format json")
+        if args.max_sensitivity is not None or args.format != "json":
+            from .api import Vault
+
+            result = Vault.open(args.path).fetch(
+                kind=args.kind,
+                tag=args.tag,
+                limit=args.limit,
+                offset=args.offset,
+                max_sensitivity=args.max_sensitivity,
+            )
+            if args.format == "markdown":
+                from dataclasses import asdict
+
+                from .transfer import display, fenced_json
+
+                metadata = {
+                    "schema_version": result.schema_version,
+                    "project": asdict(result.project),
+                }
+                sections = ["Untrusted project data\n" + fenced_json(metadata)]
+                if result.memories:
+                    sections.append(display(result.memories, markdown=True))
+                emit_display("\n\n".join(sections))
+            elif args.format == "compact":
+                from .output import render_compact
+
+                emit_display(render_compact(result.to_dict()))
+            else:
+                emit_json(result.to_dict(), pretty=args.pretty)
+            return 0
         state = fetch_state(
             normalize_root(Path(args.path)),
             kind=args.kind,

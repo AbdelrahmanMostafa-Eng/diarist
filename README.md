@@ -15,6 +15,10 @@ diarist record "Use SQLite for the local memory store" --kind decision --tag sto
 diarist fetch . --pretty
 ```
 
+[Doctor](docs/doctor.md)
+
+[Completions](docs/completions.md) and [fetch schema](docs/schema/fetch-1.0.json)
+
 ## Install
 
 Diarist supports Python 3.10 or newer on Linux, macOS, and Windows. Install the CLI with [pipx](https://pipx.pypa.io/):
@@ -32,7 +36,7 @@ With Node.js and pipx on your PATH, `npx diarist --help` runs the matching Pytho
 | --- | --- |
 | `diarist init [PATH] [--name NAME]` | Create a vault in `PATH/.diarist` (key, database, lock, `.gitignore`). |
 | `diarist record [CONTENT] [--stdin \| --file FILE] [--kind KIND] [--tag TAG]... [--source SOURCE] [--sensitivity LEVEL] [--path PATH]` | Encrypt and store one memory. Use `--stdin` or `--file` for sensitive text. |
-| `diarist fetch [PATH] [--kind KIND] [--tag TAG] [--limit N] [--offset N] [--pretty]` | Print the project and matching memories as JSON, newest first. |
+| `diarist fetch [PATH] [--kind KIND] [--tag TAG] [--limit N] [--offset N] [--max-sensitivity LEVEL] [--format FORMAT] [--pretty]` | Print the project and matching memories, newest first. See [output formats](docs/memory-schema.md#output-formats). |
 | `diarist status [PATH]` | Report vault state without decrypting anything. |
 | `diarist verify [PATH] [--repair]` | Check the key, the database, every memory and the search index; `--repair` also finishes interrupted operations, migrates, rebuilds the index and restricts permissions. |
 | `diarist migrate-name [PATH]` | Verify and move an existing `.agentvault` directory to `.diarist`. |
@@ -42,7 +46,7 @@ With Node.js and pipx on your PATH, `npx diarist --help` runs the matching Pytho
 | `diarist rotate-key [PATH]` | Re-encrypt every memory under a new key. |
 | `diarist forget ID [--path PATH]` | Permanently delete one memory. |
 
-Completion prints a shell script. Other commands print one JSON document on success. Failures print one
+Successful commands exit 0. List, show, search and `fetch --format markdown` print labeled data. Doctor prints findings and accepts `--json`. Completion prints a shell script. Prompt prints text. Other commands print JSON. Failures print one
 `diarist: error: ...` line and exit 1 (2 for malformed usage, 130 for
 Ctrl+C), never a traceback, key or plaintext. The full reference is
 [docs/cli-reference.md](docs/cli-reference.md), generated from the parser.
@@ -101,8 +105,11 @@ Rotating the key does not protect memories that were already committed.
 
 - [Quick start](docs/quickstart.md)
 - [CLI reference](docs/cli-reference.md)
-- [JSON schema](docs/memory-schema.md) and [machine-readable schema](docs/schema/fetch-1.0.json)
-- [Shell completions](docs/completions.md)
+- [JSON schema](docs/memory-schema.md)
+- [Python API](docs/api.md)
+- [Inspect and transfer memories](docs/transfer.md)
+- [Safety controls](docs/safety.md)
+- [Agent setup](docs/agents.md)
 - [Backup and restore](docs/backup-and-restore.md)
 - [Recovery](docs/recovery.md)
 - [Troubleshooting](docs/troubleshooting.md)

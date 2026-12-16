@@ -2,7 +2,7 @@
 
 | Code | Meaning |
 | --- | --- |
-| `0` | Success. Completion prints a shell script. Other commands print JSON. |
+| `0` | Success. Completion prints a shell script. Doctor prints findings and accepts `--json`. Prompt prints static guidance. List, show, search and `fetch --format markdown` print labeled data. Other commands print JSON. |
 | `1` | Operational failure (missing or damaged vault, busy lock, refused path). One `diarist: error: ...` line on standard error. |
 | `2` | Malformed usage (unknown option, missing argument, invalid number). |
 | `130` | Interrupted with Ctrl+C. Each change to the vault is atomic, so the vault is consistent, but the command may have finished only some of its steps (for example an upgrade or a backup); `status` and `fetch` show the result. |
@@ -22,5 +22,6 @@ The `agent-vault` command remains available in 2.x and prints its deprecation wa
 | --- | --- |
 | `DIARIST_LOCK_TIMEOUT` | Seconds to wait for another diarist process to release the vault (default `30`, `0`-`86400`). |
 | `DIARIST_DEBUG` | A nonempty value enables tracebacks for unexpected internal errors. |
+| `DIARIST_SECRET_GUARD` | Detection on record. Choose off, warn (default) or strict. Explicit flags take precedence. |
 
-Each variable falls back to its `AGENT_VAULT_*` equivalent only when the `DIARIST_*` name is unset.
+Lock timeout and debug fall back to the corresponding `AGENT_VAULT_*` variable only when the `DIARIST_*` name is unset.

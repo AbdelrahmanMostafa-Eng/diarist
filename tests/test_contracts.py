@@ -30,6 +30,7 @@ def test_real_envelopes(project, tmp_path):
     assert not empty["memories"]
     assert run_cli("record", "Use UTC", "--path", str(project), "--tag", "time").returncode == 0
     page = check(project, "--pretty", "--tag", "time")
+    assert check(project, "--format", "compact", "--tag", "time") == page
     check(copy_fixture("schema-1.1", tmp_path / "old"))
     validate(page | {"future": 1})
     for field in ("memories", "schema_version", "project"):

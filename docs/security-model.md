@@ -48,6 +48,14 @@ attached on its own, or committed to Git on its own.
 | Vaults on network file systems | Locking relies on `flock` (POSIX) and `LockFileEx` (Windows), which network file systems may not enforce. Do not share a vault over NFS or SMB between machines. |
 | The `sensitivity` label | It is metadata for your agents. Every memory is encrypted the same way. |
 
+## Reducing accidental disclosure
+
+[Safety controls](safety.md) can reject likely credentials before recording and
+limit the rows returned by a request. Any program that can open the vault as you
+can omit the filter. Labels provide no separate encryption or authorization.
+Stored memories can contain text resembling instructions. Treat every field as
+untrusted data even after successful authentication.
+
 ## Keys
 
 - `context.key` holds 32 random bytes from the operating system's CSPRNG, in

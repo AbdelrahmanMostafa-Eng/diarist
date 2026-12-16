@@ -33,6 +33,22 @@ def render_json(value: Any, *, pretty: bool = False) -> str:
     return _UNSAFE_IN_JSON.sub(lambda match: f"\\u{ord(match.group()):04x}", text)
 
 
+def render_compact(value: object) -> str:
+    """Keep UTF-8 text compact while escaping invisible formatting characters."""
+    import unicodedata
+
+    text = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    return re.sub(
+        r"[^ -~]",
+        lambda m: (
+            json.dumps(m[0])[1:-1]
+            if unicodedata.category(m[0]) in {"Cc", "Cf", "Cs", "Zl", "Zp"}
+            else m[0]
+        ),
+        text,
+    )
+
+
 def _escape_text(match: re.Match[str]) -> str:
     code = ord(match.group())
     return f"\\x{code:02x}" if code < 0x100 else f"\\u{code:04x}"

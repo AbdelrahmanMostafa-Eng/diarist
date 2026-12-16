@@ -78,6 +78,36 @@ const DOCS = [
     about: "Generate completions from the parser and locate the fetch schema.",
   },
   {
+    file: "doctor.md",
+    route: "/docs/doctor",
+    label: "Doctor",
+    about: "Check local storage, permissions and Git exposure without decrypting memory content.",
+  },
+  {
+    file: "agents.md",
+    route: "/docs/agents",
+    label: "Agent setup",
+    about: "Preview project guidance, preserve local rules and remove the managed section.",
+  },
+  {
+    file: "safety.md",
+    route: "/docs/safety",
+    label: "Safety controls",
+    about: "Reduce unintended disclosure on record and filter reads by sensitivity.",
+  },
+  {
+    file: "transfer.md",
+    route: "/docs/transfer",
+    label: "Memory commands",
+    about: "Inspect and search a vault, transfer decrypted data and check the limits on import.",
+  },
+  {
+    file: "api.md",
+    route: "/docs/api",
+    label: "Python API",
+    about: "Open a vault from Python, read a page and handle failures.",
+  },
+  {
     file: "quickstart.md",
     route: "/docs/quickstart",
     label: "Quick start",
