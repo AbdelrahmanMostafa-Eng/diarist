@@ -6,7 +6,7 @@ Generated from the argument parser of diarist 2.0.0.
 
 ```text
 diarist [-h] [--version]
-        {init,record,fetch,list,show,search,export,import,status,migrate,migrate-name,rotate-key,verify,forget,backup,restore,agent-setup,prompt}
+        {init,record,fetch,list,show,search,export,import,status,migrate,migrate-name,rotate-key,verify,forget,backup,restore,agent-setup,prompt,doctor}
         ...
 ```
 
@@ -289,11 +289,24 @@ Print the static memory guidance.
 diarist prompt [-h]
 ```
 
+## `doctor`
+
+Inspect the environment and vault without decrypting.
+
+```text
+diarist doctor [-h] [--json] [path]
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `PATH` (optional) | Project directory that holds `.diarist` (default: the current directory). |
+| `--json` | Print findings as JSON. |
+
 ## Exit codes and output
 
 | Code | Meaning |
 | --- | --- |
-| `0` | Success. Prompt prints static guidance. List, show, search and `fetch --format markdown` print labeled data. Other commands print JSON. |
+| `0` | Success. Doctor prints findings and accepts `--json`. Prompt prints static guidance. List, show, search and `fetch --format markdown` print labeled data. Other commands print JSON. |
 | `1` | Operational failure (missing or damaged vault, busy lock, refused path). One `diarist: error: ...` line on standard error. |
 | `2` | Malformed usage (unknown option, missing argument, invalid number). |
 | `130` | Interrupted with Ctrl+C. Each change to the vault is atomic, so the vault is consistent, but the command may have finished only some of its steps (for example an upgrade or a backup); `status` and `fetch` show the result. |

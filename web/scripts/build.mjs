@@ -72,6 +72,12 @@ function keepCodeWords(html) {
 
 const DOCS = [
   {
+    file: "doctor.md",
+    route: "/docs/doctor",
+    label: "Doctor",
+    about: "Check local storage, permissions and Git exposure without decrypting memory content.",
+  },
+  {
     file: "agents.md",
     route: "/docs/agents",
     label: "Agent setup",

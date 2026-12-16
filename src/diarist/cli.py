@@ -310,6 +310,11 @@ def build_parser() -> argparse.ArgumentParser:
     action.add_argument("--write", action="store_true", help="Apply the previewed block.")
     action.add_argument("--remove", action="store_true", help="Remove the managed block.")
     subparsers.add_parser("prompt", help="Print the static memory guidance")
+    check = subparsers.add_parser(
+        "doctor", help="Inspect the environment and vault without decrypting"
+    )
+    check.add_argument("path", nargs="?", default=".", help=PROJECT_HELP)
+    check.add_argument("--json", action="store_true", help="Print findings as JSON.")
     return parser
 
 
@@ -353,6 +358,10 @@ def run(args: argparse.Namespace) -> int:
         else:
             emit_json(setup(Path.cwd(), args.agent, write=args.write, remove=args.remove))
         return 0
+    if args.command == "doctor":
+        from .doctor import doctor
+
+        return doctor(Path(args.path), as_json=args.json)
     if args.command == "init":
         root = normalize_root(Path(args.path))
         project = initialize(root, validate_project_name(args.name))

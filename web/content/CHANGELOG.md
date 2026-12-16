@@ -4,6 +4,9 @@ All notable changes to Diarist are documented here.
 
 ## Unreleased
 
+- @AbdelrahmanMostafa-Eng added read-only vault diagnostics
+  with assistance from Codex. [PR #53](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/53)
+
 - @AbdelrahmanMostafa-Eng added compact JSON and fenced Markdown to fetch
   with assistance from Codex. [PR #64](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/64)
 
