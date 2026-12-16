@@ -63,6 +63,7 @@ from .errors import (
 from .locking import LOCK_FILENAME, VaultLock
 from .models import Memory, utc_now
 from .output import shell_command
+from .safety import allowed_levels
 from .validation import (
     canonical_sort_key,
     default_project_name,
@@ -364,13 +365,13 @@ def _check_storage(paths: VaultPaths) -> None:
 
 
 @contextmanager
-def _session(paths: VaultPaths, *, exclusive: bool) -> Iterator[Session]:
+def _session(paths: VaultPaths, *, exclusive: bool, snapshot: bool = False) -> Iterator[Session]:
     if fs.is_link(paths.db):
         raise RepositoryError("Diarist database must not be a symlink")
     has_key = os.path.lexists(paths.key) or os.path.lexists(paths.pending_key)
     if not paths.db.is_file() or not has_key:
         raise RepositoryError("Diarist repository is incomplete; restore or reinitialize it")
-    with db.connect(paths.db, read_only=not exclusive) as connection:
+    with db.connect(paths.db, read_only=not exclusive, snapshot=snapshot) as connection:
         version = schema.check_supported(schema.read_version(connection))
         schema.check_shape(connection, version)
         project = read_project(connection)
@@ -497,7 +498,17 @@ def _keep_rollback_journal(paths: VaultPaths) -> None:
 
 
 @contextmanager
-def open_vault(root: Path | VaultPaths, *, write: bool, migrate: bool = True) -> Iterator[Session]:
+def open_vault(
+    root: Path | VaultPaths,
+    *,
+    write: bool,
+    migrate: bool = True,
+    strict: bool = False,
+    maintenance: bool = True,
+    expected_project: str | None = None,
+    create: bool = False,
+    name: str | None = None,
+) -> Iterator[Session]:
     """Open a vault under the lock: shared for readers, exclusive for writers.
 
     Readers never change memories or the format (their connection is
@@ -507,6 +518,41 @@ def open_vault(root: Path | VaultPaths, *, write: bool, migrate: bool = True) ->
     takes a fresh shared lock and re-reads the state.
     """
     paths = root if isinstance(root, VaultPaths) else vault_paths(root)
+    if create:
+        expected_project = initialize(paths.root, name)["project_id"]
+    if strict or expected_project is not None:
+        # The API never creates a lock while opening an existing vault. A writer
+        # checks the project under that very same lock before any maintenance.
+        fs.reject_link(paths.storage, "Vault")
+        if not fs.present(paths.lock):
+            raise RecoveryRequiredError(
+                "No existing vault lock. Check the project and run diarist status first."
+            )
+        with VaultLock(paths.storage, exclusive=write, create=False):
+            if legacy_rotation_dirs(paths) or any(
+                fs.present(paths.db.with_name(paths.db.name + suffix))
+                for suffix in SIDECAR_SUFFIXES
+            ):
+                raise RecoveryRequiredError(
+                    "Recovery may be needed. Run diarist verify --repair on a writable copy."
+                )
+            with _session(paths, exclusive=False, snapshot=True) as current:
+                if (
+                    expected_project is not None
+                    and current.project["project_id"] != expected_project
+                ):
+                    raise RepositoryError("Project changed. Reopen the vault.")
+                if not write:
+                    yield current
+                    return
+            if maintenance:
+                protect_storage(paths)
+                recover(paths)
+                if migrate:
+                    migrate_locked(paths)
+            with _session(paths, exclusive=True) as writable:
+                yield writable
+        return
     _check_storage(paths)
     if not write and legacy_rotation_dirs(paths):
         with VaultLock(paths.storage, exclusive=True):
@@ -944,7 +990,17 @@ def query_memories(
     tag: str | None,
     limit: int | None,
     offset: int,
+    query_text: str | None = None,
+    max_sensitivity: str | None = None,
 ) -> list[Memory]:
+    levels = allowed_levels(max_sensitivity)
+    folded = None if query_text is None else query_text.casefold()
+
+    def selected(memory: Memory) -> bool:
+        return memory.sensitivity in levels and (
+            folded is None or folded in memory.content.casefold()
+        )
+
     connection = session.connection
     if session.legacy:
         memories = legacy_memories(connection, session.master)
@@ -956,7 +1012,9 @@ def query_memories(
         matching = [
             memory
             for memory in memories
-            if (kind is None or memory.kind == kind) and (tag is None or tags_match(memory, tag))
+            if selected(memory)
+            and (kind is None or memory.kind == kind)
+            and (tag is None or tags_match(memory, tag))
         ]
         end = None if limit is None else offset + limit
         return matching[offset:end]
@@ -975,9 +1033,14 @@ def query_memories(
     if conditions:
         query += " WHERE " + " AND ".join(conditions)
     query += " ORDER BY m.sort_key DESC, m.id DESC LIMIT ? OFFSET ?"
-    params.extend([limit if limit is not None else -1, offset])
+    # A predicate on encrypted fields must run before offset and limit.
+    if folded is not None or max_sensitivity is not None:
+        params.extend([-1, 0])
+    else:
+        params.extend([limit if limit is not None else -1, offset])
+        offset = 0
     result = []
-    for row in connection.execute(query, params).fetchall():
+    for row in connection.execute(query, params):
         memory = session.decode(row)
         if (kind is not None and memory.kind != kind) or (
             tag is not None and not tags_match(memory, tag)
@@ -986,7 +1049,14 @@ def query_memories(
                 "The search index does not match the encrypted memories; run "
                 "'diarist verify --repair'"
             )
+        if not selected(memory):
+            continue
+        if offset:
+            offset -= 1
+            continue
         result.append(memory)
+        if len(result) == limit:
+            break
     return result
 
 

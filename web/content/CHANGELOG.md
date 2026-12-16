@@ -4,8 +4,14 @@ All notable changes to Diarist are documented here.
 
 ## Unreleased
 
-- @AbdelrahmanMostafa-Eng proposed memory relations and expiry
-  with assistance from Codex. [PR #61](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/61)
+- @AbdelrahmanMostafa-Eng added secret warnings and sensitivity filters
+  with assistance from Codex. [PR #54](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/54)
+
+- @AbdelrahmanMostafa-Eng added memory inspection, search and transfer
+  with assistance from Codex. [PR #52](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/52)
+
+- @AbdelrahmanMostafa-Eng added the typed vault API and tested scoped reads
+  with assistance from Codex. [PR #51](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/51)
 
 - @AbdelrahmanMostafa-Eng prepared the contribution and private reporting
   policies with assistance from Codex. [PR #41](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/41)
@@ -15,6 +21,9 @@ All notable changes to Diarist are documented here.
 
 - @exitliqllm tested missing pipx and child exit forwarding in the packed npm
   launcher. [PR #45](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/45)
+
+- @AbdelrahmanMostafa-Eng proposed memory relations and expiry
+  with assistance from Codex. [PR #61](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/61)
 
 - @pkray2012 documented the status exit codes and initialized field.
   [PR #44](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/44)
