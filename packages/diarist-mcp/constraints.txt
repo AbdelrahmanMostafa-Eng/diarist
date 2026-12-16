@@ -1,4 +1,4 @@
-# Tested SDK and test environment, resolved with the 2026-12-01 cutoff.
+# Tested SDK and test environment, resolved with the 2026-12-05 cutoff.
 annotated-types==0.8.0
 anyio==4.16.0
 attrs==26.1.0

@@ -114,7 +114,7 @@ as `\uXXXX` escapes. Version 1.1 refuses such input.
 - Consumers should accept the versions they know, ignore unknown fields, and
   fail safely on a version or required field they cannot interpret.
 - New optional fields may be added without changing `schema_version`.
-- The envelope was `1.0` in Agent-Vault 1.0.0 and remains `1.0` in Diarist 2.0.0.
+- The envelope was `1.0` in Agent-Vault 1.0.0 and remains `1.0` in Diarist 2.1.0.
 
 ## Writing through the CLI
 
