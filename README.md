@@ -19,6 +19,8 @@ diarist fetch . --pretty
 
 [Completions](docs/completions.md) and [fetch schema](docs/schema/fetch-1.0.json)
 
+[MCP](docs/mcp.md)
+
 ## Install
 
 Diarist supports Python 3.10 or newer on Linux, macOS, and Windows. Install the CLI with [pipx](https://pipx.pypa.io/):

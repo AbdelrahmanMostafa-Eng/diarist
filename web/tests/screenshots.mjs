@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { chromium } from "playwright";
 
 const [base = "http://localhost:4173", out = "screenshots", ...only] = process.argv.slice(2);
-const PAGES = ["/", "/docs", "/docs/quickstart", "/docs/cli", "/docs/schema", "/docs/completions", "/docs/doctor", "/docs/agents", "/docs/safety", "/docs/transfer", "/docs/api", "/docs/backup", "/docs/recovery", "/docs/troubleshooting", "/security", "/changelog", "/missing-page"];
+const PAGES = ["/", "/docs", "/docs/quickstart", "/docs/cli", "/docs/schema", "/docs/mcp", "/docs/completions", "/docs/doctor", "/docs/agents", "/docs/safety", "/docs/transfer", "/docs/api", "/docs/backup", "/docs/recovery", "/docs/troubleshooting", "/security", "/changelog", "/missing-page"];
 const WIDTHS = [320, 360, 390, 768, 1024, 1280, 1440, 1920];
 const THEMES = /** @type {const} */ (["light", "dark"]);
 

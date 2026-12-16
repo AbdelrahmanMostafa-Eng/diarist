@@ -18,6 +18,12 @@ Agent setup edits fixed paths under the project through fs. It preserves
 bytes outside a managed Markdown block. It and prompt use static guidance
 and never read stored memories. See [agent setup](docs/agents.md).
 
+## Optional MCP client access
+
+The [stdio adapter](docs/mcp.md) is a separate distribution. It validates
+requests against a fixed tool catalog. It uses the public Vault API and
+its lock boundaries. No SDK imports or transport code run in core.
+
 ## Modules
 
 | Module | Owns |
