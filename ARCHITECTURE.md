@@ -3,7 +3,7 @@
 Diarist is a command-line program and a small Python package. It has no
 daemon, service, account or network access. Each command opens the vault,
 does one thing under a lock, and exits. This document describes how, for
-version 2.0.0.
+version 2.1.0.
 
 ## Memory transfer
 

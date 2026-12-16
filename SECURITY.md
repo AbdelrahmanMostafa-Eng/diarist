@@ -10,7 +10,7 @@ The maintainer aims to acknowledge the report on receipt, confirm which versions
 
 ## Supported versions
 
-Security fixes target the current Diarist release, [2.0.0 on PyPI](https://pypi.org/project/diarist/2.0.0/). Users of earlier Agent-Vault releases should follow the [upgrade instructions](README.md#upgrading-from-agent-vault). If the problem concerns an older vault or backup, include the version that created it.
+Security fixes target the current Diarist release, [2.1.0 on PyPI](https://pypi.org/project/diarist/2.1.0/). Users of earlier Agent-Vault releases should follow the [upgrade instructions](README.md#upgrading-from-agent-vault). If the problem concerns an older vault or backup, include the version that created it.
 
 ## Security model
 

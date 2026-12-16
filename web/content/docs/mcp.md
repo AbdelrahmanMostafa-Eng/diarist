@@ -1,10 +1,9 @@
 # Diarist over MCP
 
 Use a trusted client that supports MCP 2026-07-28.
-The package is unreleased. Install both distributions from the same checkout
-in a clean environment. The published 2.0.0 core lacks the Vault API and the
-server refuses to start with it. Both local wheels carry the current core
-version for testing. Revisit the dependency before any release.
+The adapter is a separate source install. It requires Diarist 2.1.0.
+Install both distributions from the same checkout in a clean environment.
+The 2.0.0 core lacks the public Vault API.
 
 ```sh
 python -m pip install --uploaded-prior-to 2026-12-01T00:00:00Z -c packages/diarist-mcp/constraints.txt . ./packages/diarist-mcp
