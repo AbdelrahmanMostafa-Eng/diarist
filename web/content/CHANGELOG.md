@@ -4,8 +4,14 @@ All notable changes to Diarist are documented here.
 
 ## Unreleased
 
-- @AbdelrahmanMostafa-Eng proposed a read-only local viewer
-  with assistance from Codex. [PR #62](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/62)
+- @AbdelrahmanMostafa-Eng added secret warnings and sensitivity filters
+  with assistance from Codex. [PR #54](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/54)
+
+- @AbdelrahmanMostafa-Eng added memory inspection, search and transfer
+  with assistance from Codex. [PR #52](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/52)
+
+- @AbdelrahmanMostafa-Eng added the typed vault API and tested scoped reads
+  with assistance from Codex. [PR #51](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/51)
 
 - @AbdelrahmanMostafa-Eng prepared the contribution and private reporting
   policies with assistance from Codex. [PR #41](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/41)
@@ -18,6 +24,9 @@ All notable changes to Diarist are documented here.
 
 - @pkray2012 documented the status exit codes and initialized field.
   [PR #44](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/44)
+
+- @AbdelrahmanMostafa-Eng proposed a read-only local viewer
+  with assistance from Codex. [PR #62](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/62)
 
 ## [2.0.0] - 2026-12-10
 
