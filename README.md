@@ -32,7 +32,7 @@ With Node.js and pipx on your PATH, `npx diarist --help` runs the matching Pytho
 | --- | --- |
 | `diarist init [PATH] [--name NAME]` | Create a vault in `PATH/.diarist` (key, database, lock, `.gitignore`). |
 | `diarist record [CONTENT] [--stdin \| --file FILE] [--kind KIND] [--tag TAG]... [--source SOURCE] [--sensitivity LEVEL] [--path PATH]` | Encrypt and store one memory. Use `--stdin` or `--file` for sensitive text. |
-| `diarist fetch [PATH] [--kind KIND] [--tag TAG] [--limit N] [--offset N] [--pretty]` | Print the project and matching memories as JSON, newest first. |
+| `diarist fetch [PATH] [--kind KIND] [--tag TAG] [--limit N] [--offset N] [--max-sensitivity LEVEL] [--format FORMAT] [--pretty]` | Print the project and matching memories, newest first. See [output formats](docs/memory-schema.md#output-formats). |
 | `diarist status [PATH]` | Report vault state without decrypting anything. |
 | `diarist verify [PATH] [--repair]` | Check the key, the database, every memory and the search index; `--repair` also finishes interrupted operations, migrates, rebuilds the index and restricts permissions. |
 | `diarist migrate-name [PATH]` | Verify and move an existing `.agentvault` directory to `.diarist`. |
@@ -42,7 +42,7 @@ With Node.js and pipx on your PATH, `npx diarist --help` runs the matching Pytho
 | `diarist rotate-key [PATH]` | Re-encrypt every memory under a new key. |
 | `diarist forget ID [--path PATH]` | Permanently delete one memory. |
 
-Successful commands exit 0. List, show and search print labeled data. Other commands print JSON. Failures print one
+Successful commands exit 0. List, show, search and `fetch --format markdown` print labeled data. Other commands print JSON. Failures print one
 `diarist: error: ...` line and exit 1 (2 for malformed usage, 130 for
 Ctrl+C), never a traceback, key or plaintext. The full reference is
 [docs/cli-reference.md](docs/cli-reference.md), generated from the parser.
