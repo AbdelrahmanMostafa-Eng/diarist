@@ -26,6 +26,9 @@ pipx install diarist
 Inside an existing Python virtual environment, use `python -m pip install diarist`.
 With Node.js and pipx on your PATH, `npx diarist --help` runs the matching Python release.
 
+See the [install matrix](docs/quickstart.md#install) for uvx, a virtual
+environment, a container example and the results on Windows.
+
 ## Commands
 
 | Command | Does |
