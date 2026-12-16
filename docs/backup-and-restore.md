@@ -115,7 +115,7 @@ as `previous_vault_backup`, and moved 1.0.0 leftovers as
 
 ## Automatic backups
 
-Diarist writes backups on its own in two cases, into
+Diarist writes backups before an [import](transfer.md) that adds memories and in two other cases, into
 `.diarist/backups/`: before migrating a 1.0.0 vault to the current format
 (`pre-migration-<1.0 or 1.1>-<time>.zip`) and before `restore --force` replaces a vault
 (`pre-restore-<time>.zip`). They are never deleted automatically. `status`

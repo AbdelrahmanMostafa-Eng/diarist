@@ -6,7 +6,7 @@ Generated from the argument parser of diarist 2.0.0.
 
 ```text
 diarist [-h] [--version]
-        {init,record,fetch,status,migrate,migrate-name,rotate-key,verify,forget,backup,restore}
+        {init,record,fetch,list,show,search,export,import,status,migrate,migrate-name,rotate-key,verify,forget,backup,restore,agent-setup,prompt,doctor,completion}
         ...
 ```
 
@@ -34,7 +34,8 @@ Encrypt and store one memory.
 diarist record [-h] [--stdin | --file FILE]
                [--kind {decision,fact,constraint,todo,note}] [--tag TAG]
                [--source SOURCE] [--sensitivity {normal,private,secret}]
-               [--path PATH] [content]
+               [--path PATH] [--strict-secrets | --allow-secrets]
+               [content]
 ```
 
 | Argument | Meaning |
@@ -47,15 +48,18 @@ diarist record [-h] [--stdin | --file FILE]
 | `--source` `SOURCE` | Where the memory came from, such as a file or an agent name. |
 | `--sensitivity` `SENSITIVITY` | A label kept inside the encrypted payload; every memory is encrypted either way. One of `normal`, `private`, `secret`. Default: `normal`. |
 | `--path` `PATH` | Project directory that holds `.diarist` (default: the current directory). |
+| `--strict-secrets` | Refuse likely secrets before writing. |
+| `--allow-secrets` | Disable secret detection for this write. |
 
 ## `fetch`
 
-Print project metadata and matching memories as JSON.
+Print project metadata and matching memories.
 
 ```text
 diarist fetch [-h] [--kind {decision,fact,constraint,todo,note}]
-              [--tag TAG] [--limit LIMIT] [--offset OFFSET] [--pretty]
-              [path]
+              [--tag TAG] [--limit LIMIT] [--offset OFFSET]
+              [--format {json,compact,markdown}] [--pretty]
+              [--max-sensitivity {normal,private,secret}] [path]
 ```
 
 | Argument | Meaning |
@@ -65,7 +69,97 @@ diarist fetch [-h] [--kind {decision,fact,constraint,todo,note}]
 | `--tag` `TAG` | Only memories that carry this tag. |
 | `--limit` `LIMIT` | Return at most this many memories (newest first). |
 | `--offset` `OFFSET` | Skip this many matching memories first. |
-| `--pretty` | Indent the JSON. |
+| `--format` `FORMAT` | Choose standard JSON, compact JSON or fenced Markdown. One of `json`, `compact`, `markdown`. Default: `json`. |
+| `--pretty` | Indent standard JSON only. |
+| `--max-sensitivity` `MAX_SENSITIVITY` | Include memories up to this sensitivity before paging. One of `normal`, `private`, `secret`. |
+
+## `list`
+
+List memory metadata.
+
+```text
+diarist list [-h] [--kind {decision,fact,constraint,todo,note}]
+             [--tag TAG] [--max-sensitivity {normal,private,secret}]
+             [--limit LIMIT] [--offset OFFSET] [path]
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `PATH` (optional) | Project directory that holds `.diarist` (default: the current directory). |
+| `--kind` `KIND` | Filter by kind. One of `decision`, `fact`, `constraint`, `todo`, `note`. |
+| `--tag` `TAG` | Filter by tag. |
+| `--max-sensitivity` `MAX_SENSITIVITY` | Include memories up to this sensitivity before paging. One of `normal`, `private`, `secret`. |
+| `--limit` `LIMIT` | Maximum matching rows. |
+| `--offset` `OFFSET` | Rows to skip. |
+
+## `show`
+
+Show a memory in a page.
+
+```text
+diarist show [-h] [--path PATH]
+             [--kind {decision,fact,constraint,todo,note}] [--tag TAG]
+             [--limit LIMIT] [--offset OFFSET] id
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `--path` `PATH` | Project directory that holds `.diarist` (default: the current directory). |
+| `ID` | Memory identifier. |
+| `--kind` `KIND` | Filter by kind. One of `decision`, `fact`, `constraint`, `todo`, `note`. |
+| `--tag` `TAG` | Filter by tag. |
+| `--limit` `LIMIT` | Maximum matching rows. |
+| `--offset` `OFFSET` | Rows to skip. |
+
+## `search`
+
+Search decrypted content locally.
+
+```text
+diarist search [-h] [--path PATH]
+               [--kind {decision,fact,constraint,todo,note}] [--tag TAG]
+               [--max-sensitivity {normal,private,secret}]
+               [--limit LIMIT] [--offset OFFSET] query
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `--path` `PATH` | Project directory that holds `.diarist` (default: the current directory). |
+| `QUERY` | Case-insensitive substring visible in shell history. |
+| `--kind` `KIND` | Filter by kind. One of `decision`, `fact`, `constraint`, `todo`, `note`. |
+| `--tag` `TAG` | Filter by tag. |
+| `--max-sensitivity` `MAX_SENSITIVITY` | Include memories up to this sensitivity before paging. One of `normal`, `private`, `secret`. |
+| `--limit` `LIMIT` | Maximum matching rows. |
+| `--offset` `OFFSET` | Rows to skip. |
+
+## `export`
+
+Write decrypted memory data.
+
+```text
+diarist export [-h] [--path PATH] --format {json,markdown} [--force]
+               file
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `FILE` | Regular file outside the vault. |
+| `--path` `PATH` | Project directory that holds `.diarist` (default: the current directory). |
+| `--format` `FORMAT` | File format. One of `json`, `markdown`. |
+| `--force` | Replace an existing Diarist export. |
+
+## `import`
+
+Import a Diarist JSON export.
+
+```text
+diarist import [-h] [--path PATH] file
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `FILE` | Regular file outside the vault. |
+| `--path` `PATH` | Project directory that holds `.diarist` (default: the current directory). |
 
 ## `status`
 
@@ -171,11 +265,60 @@ diarist restore [-h] [--path PATH] [--force] archive
 | `--path` `PATH` | Project directory to restore into (created if missing). |
 | `--force` | Replace an existing vault; the replaced vault is kept in `.diarist/backups`. |
 
+## `agent-setup`
+
+Preview or edit project instructions.
+
+```text
+diarist agent-setup [-h]
+                    [--agent {codex,cursor,claude,copilot,gemini,cline,aider,zed,junie}]
+                    [--write | --remove]
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `--agent` `AGENT` | Instruction reader. One of `codex`, `cursor`, `claude`, `copilot`, `gemini`, `cline`, `aider`, `zed`, `junie`. Default: `codex`. |
+| `--write` | Apply the previewed block. |
+| `--remove` | Remove the managed block. |
+
+## `prompt`
+
+Print the static memory guidance.
+
+```text
+diarist prompt [-h]
+```
+
+## `doctor`
+
+Inspect the environment and vault without decrypting.
+
+```text
+diarist doctor [-h] [--json] [path]
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `PATH` (optional) | Project directory that holds `.diarist` (default: the current directory). |
+| `--json` | Print findings as JSON. |
+
+## `completion`
+
+Print a static shell completion script.
+
+```text
+diarist completion [-h] {bash,zsh,fish,powershell}
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `SHELL` | Target shell. One of `bash`, `zsh`, `fish`, `powershell`. |
+
 ## Exit codes and output
 
 | Code | Meaning |
 | --- | --- |
-| `0` | Success. Standard output holds exactly one JSON document. |
+| `0` | Success. Completion prints a shell script. Doctor prints findings and accepts `--json`. Prompt prints static guidance. List, show, search and `fetch --format markdown` print labeled data. Other commands print JSON. |
 | `1` | Operational failure (missing or damaged vault, busy lock, refused path). One `diarist: error: ...` line on standard error. |
 | `2` | Malformed usage (unknown option, missing argument, invalid number). |
 | `130` | Interrupted with Ctrl+C. Each change to the vault is atomic, so the vault is consistent, but the command may have finished only some of its steps (for example an upgrade or a backup); `status` and `fetch` show the result. |
@@ -195,5 +338,6 @@ The `agent-vault` command remains available in 2.x and prints its deprecation wa
 | --- | --- |
 | `DIARIST_LOCK_TIMEOUT` | Seconds to wait for another diarist process to release the vault (default `30`, `0`-`86400`). |
 | `DIARIST_DEBUG` | A nonempty value enables tracebacks for unexpected internal errors. |
+| `DIARIST_SECRET_GUARD` | Detection on record. Choose off, warn (default) or strict. Explicit flags take precedence. |
 
-Each variable falls back to its `AGENT_VAULT_*` equivalent only when the `DIARIST_*` name is unset.
+Lock timeout and debug fall back to the corresponding `AGENT_VAULT_*` variable only when the `DIARIST_*` name is unset.
