@@ -318,6 +318,14 @@ def _rebuild_index(session: Session) -> int:
         for memory_id in stray:
             connection.execute("DELETE FROM memory_tags WHERE memory_id = ?", (memory_id,))
         changed += len(stray)
+        if fs.present(session.paths.db.with_name(session.paths.db.name + "-journal")):
+            # A killed writer can leave a cold journal even if no index rows
+            # need rebuilding. Make SQLite complete a real write in this repair
+            # transaction. Never unlink a journal or change the version value.
+            connection.execute(
+                "INSERT OR REPLACE INTO metadata(key, value) "
+                "SELECT key, value FROM metadata WHERE key='schema_version'"
+            )
     return changed
 
 
