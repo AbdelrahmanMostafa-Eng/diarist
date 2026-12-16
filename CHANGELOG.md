@@ -20,6 +20,9 @@ All notable changes to Diarist are documented here.
 
 ### Contributors
 
+- @AbdelrahmanMostafa-Eng prepared and verified the 2.1.0 release
+  with assistance from Codex. [PR #66](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/66)
+
 - @AbdelrahmanMostafa-Eng added a separate stdio MCP package
   with assistance from Codex. [PR #57](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/57)
 
