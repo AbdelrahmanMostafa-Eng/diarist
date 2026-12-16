@@ -1,6 +1,6 @@
 # Python API
 
-Use a build that includes this API. The published 2.0.0 package predates it.
+The public Python API starts with Diarist 2.1.0.
 This example uses a disposable project.
 
 ```python

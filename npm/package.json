@@ -1,6 +1,6 @@
 {
   "name": "diarist",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Run the Diarist encrypted memory CLI for AI agents using pipx.",
   "license": "MIT",
   "bin": { "diarist": "cli.cjs" },
