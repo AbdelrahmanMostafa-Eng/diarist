@@ -72,6 +72,12 @@ function keepCodeWords(html) {
 
 const DOCS = [
   {
+    file: "agents.md",
+    route: "/docs/agents",
+    label: "Agent setup",
+    about: "Preview project guidance, preserve local rules and remove the managed section.",
+  },
+  {
     file: "safety.md",
     route: "/docs/safety",
     label: "Safety controls",

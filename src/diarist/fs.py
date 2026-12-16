@@ -425,12 +425,32 @@ class ExternalFile:
             raise ValidationError("File changed during read")
         return data
 
-    def publish(self, data: bytes, expected: os.stat_result | None) -> None:
+    def remove_generated(self, expected: os.stat_result) -> None:
+        if not _same_entry(self.info(), expected):
+            raise ValidationError("Instruction file changed before removal")
+        os.unlink(self.name, dir_fd=self.directory)
+        if self.directory is not None:  # pragma: posix-only
+            fsync_fd(self.directory)
+        durable_step("instructions.removed")
+
+    def publish(
+        self, data: bytes, expected: os.stat_result | None, *, preserve: bool = False
+    ) -> None:
         """Stage owner-only bytes. Never fall back to a racy no-replace operation."""
         with self._staged(data) as (stage, src):
             if not _same_entry(self.info(), expected):
                 raise ValidationError("File changed before publish")
-            if expected is not None:
+            if (
+                sys.platform == "win32" and expected is not None and preserve
+            ):  # pragma: windows-only
+                import ctypes
+
+                kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+                if not kernel.ReplaceFileW(self.name, stage, None, 0, None, None):
+                    raise ctypes.WinError(ctypes.get_last_error())
+            elif expected is not None:
+                if preserve:  # pragma: posix-only
+                    os.chmod(stage, stat.S_IMODE(expected.st_mode) & 0o777, dir_fd=src)
                 os.replace(stage, self.name, src_dir_fd=src, dst_dir_fd=self.directory)
             elif self.directory is None:  # pragma: windows-only
                 os.rename(stage, self.name)

@@ -6,7 +6,7 @@ Generated from the argument parser of diarist 2.0.0.
 
 ```text
 diarist [-h] [--version]
-        {init,record,fetch,list,show,search,export,import,status,migrate,migrate-name,rotate-key,verify,forget,backup,restore}
+        {init,record,fetch,list,show,search,export,import,status,migrate,migrate-name,rotate-key,verify,forget,backup,restore,agent-setup,prompt}
         ...
 ```
 
@@ -265,11 +265,35 @@ diarist restore [-h] [--path PATH] [--force] archive
 | `--path` `PATH` | Project directory to restore into (created if missing). |
 | `--force` | Replace an existing vault; the replaced vault is kept in `.diarist/backups`. |
 
+## `agent-setup`
+
+Preview or edit project instructions.
+
+```text
+diarist agent-setup [-h]
+                    [--agent {codex,cursor,claude,copilot,gemini,cline,aider,zed,junie}]
+                    [--write | --remove]
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `--agent` `AGENT` | Instruction reader. One of `codex`, `cursor`, `claude`, `copilot`, `gemini`, `cline`, `aider`, `zed`, `junie`. Default: `codex`. |
+| `--write` | Apply the previewed block. |
+| `--remove` | Remove the managed block. |
+
+## `prompt`
+
+Print the static memory guidance.
+
+```text
+diarist prompt [-h]
+```
+
 ## Exit codes and output
 
 | Code | Meaning |
 | --- | --- |
-| `0` | Success. List, show, search and `fetch --format markdown` print labeled data. Other commands print JSON. |
+| `0` | Success. Prompt prints static guidance. List, show, search and `fetch --format markdown` print labeled data. Other commands print JSON. |
 | `1` | Operational failure (missing or damaged vault, busy lock, refused path). One `diarist: error: ...` line on standard error. |
 | `2` | Malformed usage (unknown option, missing argument, invalid number). |
 | `130` | Interrupted with Ctrl+C. Each change to the vault is atomic, so the vault is consistent, but the command may have finished only some of its steps (for example an upgrade or a backup); `status` and `fetch` show the result. |

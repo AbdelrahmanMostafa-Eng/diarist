@@ -7,6 +7,9 @@ All notable changes to Diarist are documented here.
 - @AbdelrahmanMostafa-Eng added compact JSON and fenced Markdown to fetch
   with assistance from Codex. [PR #64](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/64)
 
+- @AbdelrahmanMostafa-Eng added reversible setup for project instructions
+  with assistance from Codex. [PR #56](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/56)
+
 - @AbdelrahmanMostafa-Eng added secret warnings and sensitivity filters
   with assistance from Codex. [PR #54](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/54)
 

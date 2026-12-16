@@ -300,6 +300,16 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Replace an existing vault; the replaced vault is kept in .diarist/backups.",
     )
+    from .agents import TARGETS
+
+    configure = subparsers.add_parser("agent-setup", help="Preview or edit project instructions")
+    configure.add_argument(
+        "--agent", choices=tuple(TARGETS), default="codex", help="Instruction reader."
+    )
+    action = configure.add_mutually_exclusive_group()
+    action.add_argument("--write", action="store_true", help="Apply the previewed block.")
+    action.add_argument("--remove", action="store_true", help="Remove the managed block.")
+    subparsers.add_parser("prompt", help="Print the static memory guidance")
     return parser
 
 
@@ -335,6 +345,14 @@ def _emit_with_warnings(result: dict[str, object]) -> None:
 
 
 def run(args: argparse.Namespace) -> int:
+    if args.command in ("agent-setup", "prompt"):
+        from .agents import PROMPT, setup
+
+        if args.command == "prompt":
+            emit_display(PROMPT)
+        else:
+            emit_json(setup(Path.cwd(), args.agent, write=args.write, remove=args.remove))
+        return 0
     if args.command == "init":
         root = normalize_root(Path(args.path))
         project = initialize(root, validate_project_name(args.name))

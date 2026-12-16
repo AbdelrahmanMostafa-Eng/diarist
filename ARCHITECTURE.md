@@ -12,6 +12,12 @@ validates the entire input before taking the writer lock. It checks existing
 IDs, saves an internal backup and inserts missing rows in one transaction.
 Export stages plaintext in private storage. See [transfer limits](docs/transfer.md).
 
+## Instruction files
+
+Agent setup edits fixed paths under the project through fs. It preserves
+bytes outside a managed Markdown block. It and prompt use static guidance
+and never read stored memories. See [agent setup](docs/agents.md).
+
 ## Modules
 
 | Module | Owns |
