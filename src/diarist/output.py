@@ -88,6 +88,11 @@ def emit_json(value: Any, *, pretty: bool = False) -> None:
     _write(sys.stdout, render_json(value, pretty=pretty) + "\n")
 
 
+def emit_display(text: str) -> None:
+    """Write a formatted document whose untrusted fields are already escaped."""
+    _write(sys.stdout, text + "\n")
+
+
 def emit_error(message: str) -> None:
     _write(sys.stderr, f"diarist: error: {safe_text(message)}\n")
 

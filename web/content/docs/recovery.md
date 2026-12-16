@@ -87,7 +87,7 @@ removes it once it is ten minutes old.
 - resolves leftovers of an interrupted Agent-Vault 1.0.0 `rotate-key`;
 - finishes a pending key switch;
 - migrates a 1.0.0 vault to the current format, after an automatic backup;
-- rebuilds the kind and tag search index from the encrypted memories;
+- rebuilds the kind and tag search index from the encrypted memories and lets SQLite finish an outstanding rollback journal even when no index entries changed,
 - restricts the vault directory, database and key to their owner, and tells
   you if the key had been readable by others (consider `rotate-key` then);
 - removes `.diarist.tmp-*` directories that an interrupted `init` or

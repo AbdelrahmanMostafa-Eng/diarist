@@ -19,6 +19,8 @@ import secrets
 import shutil
 import stat
 import sys
+from collections.abc import Iterator
+from contextlib import ExitStack, contextmanager, suppress
 from pathlib import Path
 
 from . import _winsec
@@ -47,6 +49,15 @@ def durable_step(name: str) -> None:
     commit that changes what a later process would observe. It does nothing;
     the crash tests replace it to kill the process at each named step.
     """
+
+
+def present(path: Path) -> bool:
+    """Check an entry without following links or treating access errors as absence."""
+    try:
+        os.lstat(path)
+    except FileNotFoundError:
+        return False
+    return True
 
 
 def is_link(path: Path) -> bool:
@@ -323,6 +334,167 @@ _DIRECTORY_FLAGS = (
     | getattr(os, "O_NOFOLLOW", 0)
     | getattr(os, "O_CLOEXEC", 0)
 )
+
+
+@contextmanager
+def external_file(path: Path) -> Iterator[ExternalFile]:
+    """Pin the parent chain of an import, export or instruction file."""
+    if ".." in path.parts or not path.name or path.name.endswith((".", " ")):
+        raise ValidationError("Choose a file without ambiguous path components")
+    path = path.absolute()
+    if any(
+        ":" in part
+        or part.endswith((".", " "))
+        or part.casefold().startswith((".diarist", ".agentvault"))
+        for part in path.parts[1:]
+    ):
+        raise ValidationError("Unsafe external file path")
+    if IS_WINDOWS and (
+        path.drive.startswith("\\")
+        or any(
+            part.split(".")[0].upper()
+            in {
+                "CON",
+                "NUL",
+                "PRN",
+                "AUX",
+                *(f"COM{i}" for i in range(10)),
+                *(f"LPT{i}" for i in range(10)),
+            }
+            for part in path.parts[1:]
+        )
+    ):  # pragma: windows-only
+        raise ValidationError("Use a local regular file")
+    with ExitStack() as stack:
+        directory: int | None = None
+        for parent in reversed(path.parents):
+            if IS_WINDOWS:  # pragma: windows-only
+                handle = _winsec.hold_directory(parent)
+                if handle is None:
+                    raise ValidationError("Unsafe directory in file path")
+                stack.callback(_winsec.release_handle, handle)
+            else:  # pragma: posix-only
+                directory = os.open(
+                    parent.name or parent.anchor, _DIRECTORY_FLAGS, dir_fd=directory
+                )
+                stack.callback(os.close, directory)
+        yield ExternalFile(path, directory)
+
+
+def _same_entry(a: os.stat_result | None, b: os.stat_result | None) -> bool:
+    if a is None or b is None:
+        return a is b
+    return os.path.samestat(a, b) and (a.st_size, a.st_mtime_ns) == (b.st_size, b.st_mtime_ns)
+
+
+class ExternalFile:
+    """Descriptor-relative I/O on POSIX, held directory handles on Windows."""
+
+    def __init__(self, path: Path, directory: int | None):
+        self.path = path
+        self.directory = directory
+        self.name = str(path) if directory is None else path.name
+
+    def info(self) -> os.stat_result | None:
+        try:
+            info = os.stat(self.name, dir_fd=self.directory, follow_symlinks=False)
+        except FileNotFoundError:
+            return None
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or info.st_nlink != 1
+            or getattr(info, "st_file_attributes", 0) & 0x400
+        ):
+            raise ValidationError("Use a regular file with a single link")
+        return info
+
+    def read(self, limit: int) -> bytes:
+        before = self.info()
+        if before is None or before.st_size > limit:
+            raise ValidationError("File is missing or exceeds the size limit")
+        fd = os.open(
+            self.name,
+            os.O_RDONLY | _OPEN_EXTRA | getattr(os, "O_NONBLOCK", 0),
+            dir_fd=self.directory,
+        )
+        with os.fdopen(fd, "rb") as stream:
+            if not os.path.samestat(os.fstat(fd), before):
+                raise ValidationError("File changed during open")
+            data = stream.read(limit + 1)
+        if len(data) > limit or not _same_entry(before, self.info()):
+            raise ValidationError("File changed during read")
+        return data
+
+    def publish(self, data: bytes, expected: os.stat_result | None) -> None:
+        """Stage owner-only bytes. Never fall back to a racy no-replace operation."""
+        with self._staged(data) as (stage, src):
+            if not _same_entry(self.info(), expected):
+                raise ValidationError("File changed before publish")
+            if expected is not None:
+                os.replace(stage, self.name, src_dir_fd=src, dst_dir_fd=self.directory)
+            elif self.directory is None:  # pragma: windows-only
+                os.rename(stage, self.name)
+            else:  # pragma: posix-only
+                os.link(
+                    stage,
+                    self.name,
+                    src_dir_fd=src,
+                    dst_dir_fd=self.directory,
+                    follow_symlinks=False,
+                )
+                os.unlink(stage, dir_fd=src)
+            if self.directory is not None:  # pragma: posix-only
+                fsync_fd(self.directory)
+            durable_step("external.published")
+
+    @contextmanager
+    def _staged(self, data: bytes) -> Iterator[tuple[str, int | None]]:
+        # A killed export must never leave an unignored plaintext file.
+        folder = ".diarist-export-" + secrets.token_hex(16)
+        with ExitStack() as stack:
+            directory: int | None = None
+            if self.directory is None:  # pragma: windows-only
+                parent = self.path.with_name(folder)
+                make_private_dir(parent)
+                handle = _winsec.hold_directory(parent)
+                if handle is None:
+                    raise ValidationError("Unsafe staging directory")
+                stack.callback(os.rmdir, parent)
+                stack.callback(_winsec.release_handle, handle)
+                stage = str(parent / "data")
+                ignore = str(parent / GITIGNORE_NAME)
+                write_new_file(Path(ignore), b"*\n")
+                stack.callback(os.unlink, ignore)
+                fd = create_private_fd(Path(stage))
+            else:  # pragma: posix-only
+                os.mkdir(folder, 0o700, dir_fd=self.directory)
+                directory = os.open(folder, _DIRECTORY_FLAGS, dir_fd=self.directory)
+                stack.callback(os.rmdir, folder, dir_fd=self.directory)
+                stack.callback(os.close, directory)
+                stage = "data"
+                flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY | _OPEN_EXTRA
+                marker = os.open(GITIGNORE_NAME, flags, 0o600, dir_fd=directory)
+                stack.callback(os.unlink, GITIGNORE_NAME, dir_fd=directory)
+                with os.fdopen(marker, "wb") as stream:
+                    stream.write(b"*\n")
+                    stream.flush()
+                    fsync_fd(marker)
+                fsync_fd(directory)
+                fd = os.open(stage, flags, 0o600, dir_fd=directory)
+            try:
+                with os.fdopen(fd, "wb") as stream:
+                    stream.write(data)
+                    stream.flush()
+                    fsync_fd(fd)
+                    staged = os.fstat(fd)
+                durable_step("external.staged")
+                info = os.stat(stage, dir_fd=directory, follow_symlinks=False)
+                if info.st_nlink != 1 or not os.path.samestat(staged, info):
+                    raise ValidationError("Staged file changed")
+                yield stage, directory
+            finally:
+                with suppress(FileNotFoundError):
+                    os.unlink(stage, dir_fd=directory)
 
 
 def remove_tree(path: Path) -> None:
