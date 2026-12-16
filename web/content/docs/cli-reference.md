@@ -6,7 +6,7 @@ Generated from the argument parser of diarist 2.0.0.
 
 ```text
 diarist [-h] [--version]
-        {init,record,fetch,status,migrate,migrate-name,rotate-key,verify,forget,backup,restore}
+        {init,record,fetch,list,show,search,export,import,status,migrate,migrate-name,rotate-key,verify,forget,backup,restore}
         ...
 ```
 
@@ -66,6 +66,90 @@ diarist fetch [-h] [--kind {decision,fact,constraint,todo,note}]
 | `--limit` `LIMIT` | Return at most this many memories (newest first). |
 | `--offset` `OFFSET` | Skip this many matching memories first. |
 | `--pretty` | Indent the JSON. |
+
+## `list`
+
+List memory metadata.
+
+```text
+diarist list [-h] [--kind {decision,fact,constraint,todo,note}]
+             [--tag TAG] [--limit LIMIT] [--offset OFFSET] [path]
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `PATH` (optional) | Project directory that holds `.diarist` (default: the current directory). |
+| `--kind` `KIND` | Filter by kind. One of `decision`, `fact`, `constraint`, `todo`, `note`. |
+| `--tag` `TAG` | Filter by tag. |
+| `--limit` `LIMIT` | Maximum matching rows. |
+| `--offset` `OFFSET` | Rows to skip. |
+
+## `show`
+
+Show a memory in a page.
+
+```text
+diarist show [-h] [--path PATH]
+             [--kind {decision,fact,constraint,todo,note}] [--tag TAG]
+             [--limit LIMIT] [--offset OFFSET] id
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `--path` `PATH` | Project directory that holds `.diarist` (default: the current directory). |
+| `ID` | Memory identifier. |
+| `--kind` `KIND` | Filter by kind. One of `decision`, `fact`, `constraint`, `todo`, `note`. |
+| `--tag` `TAG` | Filter by tag. |
+| `--limit` `LIMIT` | Maximum matching rows. |
+| `--offset` `OFFSET` | Rows to skip. |
+
+## `search`
+
+Search decrypted content locally.
+
+```text
+diarist search [-h] [--path PATH]
+               [--kind {decision,fact,constraint,todo,note}] [--tag TAG]
+               [--limit LIMIT] [--offset OFFSET] query
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `--path` `PATH` | Project directory that holds `.diarist` (default: the current directory). |
+| `QUERY` | Case-insensitive substring visible in shell history. |
+| `--kind` `KIND` | Filter by kind. One of `decision`, `fact`, `constraint`, `todo`, `note`. |
+| `--tag` `TAG` | Filter by tag. |
+| `--limit` `LIMIT` | Maximum matching rows. |
+| `--offset` `OFFSET` | Rows to skip. |
+
+## `export`
+
+Write decrypted memory data.
+
+```text
+diarist export [-h] [--path PATH] --format {json,markdown} [--force]
+               file
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `FILE` | Regular file outside the vault. |
+| `--path` `PATH` | Project directory that holds `.diarist` (default: the current directory). |
+| `--format` `FORMAT` | File format. One of `json`, `markdown`. |
+| `--force` | Replace an existing Diarist export. |
+
+## `import`
+
+Import a Diarist JSON export.
+
+```text
+diarist import [-h] [--path PATH] file
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `FILE` | Regular file outside the vault. |
+| `--path` `PATH` | Project directory that holds `.diarist` (default: the current directory). |
 
 ## `status`
 
@@ -175,7 +259,7 @@ diarist restore [-h] [--path PATH] [--force] archive
 
 | Code | Meaning |
 | --- | --- |
-| `0` | Success. Standard output holds exactly one JSON document. |
+| `0` | Success. List, show and search print labeled data. Other commands print JSON. |
 | `1` | Operational failure (missing or damaged vault, busy lock, refused path). One `diarist: error: ...` line on standard error. |
 | `2` | Malformed usage (unknown option, missing argument, invalid number). |
 | `130` | Interrupted with Ctrl+C. Each change to the vault is atomic, so the vault is consistent, but the command may have finished only some of its steps (for example an upgrade or a backup); `status` and `fetch` show the result. |

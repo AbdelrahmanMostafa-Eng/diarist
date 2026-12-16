@@ -36,6 +36,7 @@ const PAGE_TYPES = {
   quickstart: "/docs/quickstart",
   reference: "/docs/cli",
   schema: "/docs/schema",
+  "transfer": "/docs/transfer",
   "api": "/docs/api",
   backup: "/docs/backup",
   recovery: "/docs/recovery",
