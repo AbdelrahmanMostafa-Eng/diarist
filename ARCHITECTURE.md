@@ -5,6 +5,13 @@ daemon, service, account or network access. Each command opens the vault,
 does one thing under a lock, and exits. This document describes how, for
 version 2.0.0.
 
+## Memory transfer
+
+The public API takes an existing lock for strict reads. The transfer module
+validates the entire input before taking the writer lock. It checks existing
+IDs, saves an internal backup and inserts missing rows in one transaction.
+Export stages plaintext in private storage. See [transfer limits](docs/transfer.md).
+
 ## Instruction files
 
 Agent setup edits fixed paths under the project through fs. It preserves

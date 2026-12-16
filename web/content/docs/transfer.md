@@ -5,7 +5,7 @@ lock. If a journal remains after an interrupted write, use [recovery](recovery.m
 
 ```text
 diarist list --kind decision --limit 10
-diarist search storage --tag storage --limit 1
+diarist search SQLite --tag storage --limit 1
 ```
 
 List omits content. Use `diarist show ID` with an ID from a list. Show checks
