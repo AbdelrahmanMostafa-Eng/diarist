@@ -182,7 +182,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     fetch_parser = subparsers.add_parser(
-        "fetch", help="Print project metadata and matching memories as JSON"
+        "fetch", help="Print project metadata and matching memories"
     )
     fetch_parser.add_argument("path", nargs="?", default=".", help=PROJECT_HELP)
     fetch_parser.add_argument("--kind", choices=MEMORY_KINDS, help="Only memories of this kind.")
@@ -198,7 +198,13 @@ def build_parser() -> argparse.ArgumentParser:
         default=0,
         help="Skip this many matching memories first.",
     )
-    fetch_parser.add_argument("--pretty", action="store_true", help="Indent the JSON.")
+    fetch_parser.add_argument(
+        "--format",
+        choices=("json", "compact", "markdown"),
+        default="json",
+        help="Choose standard JSON, compact JSON or fenced Markdown.",
+    )
+    fetch_parser.add_argument("--pretty", action="store_true", help="Indent standard JSON only.")
     ceiling_help = "Include memories up to this sensitivity before paging."
     fetch_parser.add_argument("--max-sensitivity", choices=SENSITIVITY_LEVELS, help=ceiling_help)
 
@@ -413,7 +419,9 @@ def run(args: argparse.Namespace) -> int:
         return 0
 
     if args.command == "fetch":
-        if args.max_sensitivity is not None:
+        if args.pretty and args.format != "json":
+            raise UsageError("--pretty requires --format json")
+        if args.max_sensitivity is not None or args.format != "json":
             from .api import Vault
 
             result = Vault.open(args.path).fetch(
@@ -423,7 +431,25 @@ def run(args: argparse.Namespace) -> int:
                 offset=args.offset,
                 max_sensitivity=args.max_sensitivity,
             )
-            emit_json(result.to_dict(), pretty=args.pretty)
+            if args.format == "markdown":
+                from dataclasses import asdict
+
+                from .transfer import display, fenced_json
+
+                metadata = {
+                    "schema_version": result.schema_version,
+                    "project": asdict(result.project),
+                }
+                sections = ["Untrusted project data\n" + fenced_json(metadata)]
+                if result.memories:
+                    sections.append(display(result.memories, markdown=True))
+                emit_display("\n\n".join(sections))
+            elif args.format == "compact":
+                from .output import render_compact
+
+                emit_display(render_compact(result.to_dict()))
+            else:
+                emit_json(result.to_dict(), pretty=args.pretty)
             return 0
         state = fetch_state(
             normalize_root(Path(args.path)),

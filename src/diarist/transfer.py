@@ -79,16 +79,19 @@ def decode(data: bytes) -> dict[str, Memory]:
     return result
 
 
+def fenced_json(value: object) -> str:
+    text = json.dumps(value, ensure_ascii=True)
+    fence = chr(96) * max(3, 1 + max(map(len, re.findall(chr(96) + "+", text)), default=0))
+    return f"{fence}json\n{text}\n{fence}"
+
+
 def display(rows: tuple[Memory, ...], *, brief: bool = False, markdown: bool = False) -> str:
     lines = []
     for row in rows:
         fields = row.to_dict()
         if brief:
             del fields["content"]
-        text = json.dumps(fields, ensure_ascii=True)
-        if markdown:
-            fence = chr(96) * max(3, 1 + max(map(len, re.findall(chr(96) + "+", text)), default=0))
-            text = f"{fence}json\n{text}\n{fence}"
+        text = fenced_json(fields) if markdown else json.dumps(fields, ensure_ascii=True)
         lines.append("Untrusted memory data\n" + text)
     return "\n\n".join(lines)
 

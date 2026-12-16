@@ -53,11 +53,12 @@ diarist record [-h] [--stdin | --file FILE]
 
 ## `fetch`
 
-Print project metadata and matching memories as JSON.
+Print project metadata and matching memories.
 
 ```text
 diarist fetch [-h] [--kind {decision,fact,constraint,todo,note}]
-              [--tag TAG] [--limit LIMIT] [--offset OFFSET] [--pretty]
+              [--tag TAG] [--limit LIMIT] [--offset OFFSET]
+              [--format {json,compact,markdown}] [--pretty]
               [--max-sensitivity {normal,private,secret}] [path]
 ```
 
@@ -68,7 +69,8 @@ diarist fetch [-h] [--kind {decision,fact,constraint,todo,note}]
 | `--tag` `TAG` | Only memories that carry this tag. |
 | `--limit` `LIMIT` | Return at most this many memories (newest first). |
 | `--offset` `OFFSET` | Skip this many matching memories first. |
-| `--pretty` | Indent the JSON. |
+| `--format` `FORMAT` | Choose standard JSON, compact JSON or fenced Markdown. One of `json`, `compact`, `markdown`. Default: `json`. |
+| `--pretty` | Indent standard JSON only. |
 | `--max-sensitivity` `MAX_SENSITIVITY` | Include memories up to this sensitivity before paging. One of `normal`, `private`, `secret`. |
 
 ## `list`
@@ -291,7 +293,7 @@ diarist prompt [-h]
 
 | Code | Meaning |
 | --- | --- |
-| `0` | Success. Prompt prints static guidance. List, show and search print labeled data. Other commands print JSON. |
+| `0` | Success. Prompt prints static guidance. List, show, search and `fetch --format markdown` print labeled data. Other commands print JSON. |
 | `1` | Operational failure (missing or damaged vault, busy lock, refused path). One `diarist: error: ...` line on standard error. |
 | `2` | Malformed usage (unknown option, missing argument, invalid number). |
 | `130` | Interrupted with Ctrl+C. Each change to the vault is atomic, so the vault is consistent, but the command may have finished only some of its steps (for example an upgrade or a backup); `status` and `fetch` show the result. |
