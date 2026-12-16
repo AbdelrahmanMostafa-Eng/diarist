@@ -34,7 +34,8 @@ Encrypt and store one memory.
 diarist record [-h] [--stdin | --file FILE]
                [--kind {decision,fact,constraint,todo,note}] [--tag TAG]
                [--source SOURCE] [--sensitivity {normal,private,secret}]
-               [--path PATH] [content]
+               [--path PATH] [--strict-secrets | --allow-secrets]
+               [content]
 ```
 
 | Argument | Meaning |
@@ -47,6 +48,8 @@ diarist record [-h] [--stdin | --file FILE]
 | `--source` `SOURCE` | Where the memory came from, such as a file or an agent name. |
 | `--sensitivity` `SENSITIVITY` | A label kept inside the encrypted payload; every memory is encrypted either way. One of `normal`, `private`, `secret`. Default: `normal`. |
 | `--path` `PATH` | Project directory that holds `.diarist` (default: the current directory). |
+| `--strict-secrets` | Refuse likely secrets before writing. |
+| `--allow-secrets` | Disable secret detection for this write. |
 
 ## `fetch`
 
@@ -55,7 +58,7 @@ Print project metadata and matching memories as JSON.
 ```text
 diarist fetch [-h] [--kind {decision,fact,constraint,todo,note}]
               [--tag TAG] [--limit LIMIT] [--offset OFFSET] [--pretty]
-              [path]
+              [--max-sensitivity {normal,private,secret}] [path]
 ```
 
 | Argument | Meaning |
@@ -66,6 +69,7 @@ diarist fetch [-h] [--kind {decision,fact,constraint,todo,note}]
 | `--limit` `LIMIT` | Return at most this many memories (newest first). |
 | `--offset` `OFFSET` | Skip this many matching memories first. |
 | `--pretty` | Indent the JSON. |
+| `--max-sensitivity` `MAX_SENSITIVITY` | Include memories up to this sensitivity before paging. One of `normal`, `private`, `secret`. |
 
 ## `list`
 
@@ -73,7 +77,8 @@ List memory metadata.
 
 ```text
 diarist list [-h] [--kind {decision,fact,constraint,todo,note}]
-             [--tag TAG] [--limit LIMIT] [--offset OFFSET] [path]
+             [--tag TAG] [--max-sensitivity {normal,private,secret}]
+             [--limit LIMIT] [--offset OFFSET] [path]
 ```
 
 | Argument | Meaning |
@@ -81,6 +86,7 @@ diarist list [-h] [--kind {decision,fact,constraint,todo,note}]
 | `PATH` (optional) | Project directory that holds `.diarist` (default: the current directory). |
 | `--kind` `KIND` | Filter by kind. One of `decision`, `fact`, `constraint`, `todo`, `note`. |
 | `--tag` `TAG` | Filter by tag. |
+| `--max-sensitivity` `MAX_SENSITIVITY` | Include memories up to this sensitivity before paging. One of `normal`, `private`, `secret`. |
 | `--limit` `LIMIT` | Maximum matching rows. |
 | `--offset` `OFFSET` | Rows to skip. |
 
@@ -110,6 +116,7 @@ Search decrypted content locally.
 ```text
 diarist search [-h] [--path PATH]
                [--kind {decision,fact,constraint,todo,note}] [--tag TAG]
+               [--max-sensitivity {normal,private,secret}]
                [--limit LIMIT] [--offset OFFSET] query
 ```
 
@@ -119,6 +126,7 @@ diarist search [-h] [--path PATH]
 | `QUERY` | Case-insensitive substring visible in shell history. |
 | `--kind` `KIND` | Filter by kind. One of `decision`, `fact`, `constraint`, `todo`, `note`. |
 | `--tag` `TAG` | Filter by tag. |
+| `--max-sensitivity` `MAX_SENSITIVITY` | Include memories up to this sensitivity before paging. One of `normal`, `private`, `secret`. |
 | `--limit` `LIMIT` | Maximum matching rows. |
 | `--offset` `OFFSET` | Rows to skip. |
 
@@ -279,5 +287,6 @@ The `agent-vault` command remains available in 2.x and prints its deprecation wa
 | --- | --- |
 | `DIARIST_LOCK_TIMEOUT` | Seconds to wait for another diarist process to release the vault (default `30`, `0`-`86400`). |
 | `DIARIST_DEBUG` | A nonempty value enables tracebacks for unexpected internal errors. |
+| `DIARIST_SECRET_GUARD` | Detection on record. Choose off, warn (default) or strict. Explicit flags take precedence. |
 
-Each variable falls back to its `AGENT_VAULT_*` equivalent only when the `DIARIST_*` name is unset.
+Lock timeout and debug fall back to the corresponding `AGENT_VAULT_*` variable only when the `DIARIST_*` name is unset.
