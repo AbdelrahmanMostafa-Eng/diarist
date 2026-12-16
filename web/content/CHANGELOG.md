@@ -4,6 +4,22 @@ All notable changes to Diarist are documented here.
 
 ## Unreleased
 
+## [2.1.0] - 2026-12-16
+
+### Added
+
+- A typed Vault API and a JSON Schema for the existing 1.0 fetch envelope.
+- Memory inspection, local substring search, plaintext export and validated
+  import with a backup before additions.
+- Secret warnings, opt-in strict checks and sensitivity filters.
+- Compact JSON and fenced Markdown for fetch. Default JSON is unchanged.
+- Read-only diagnostics, shell completions, reversible project instructions
+  and a separate stdio MCP package for source installs.
+- Installation results for Windows and five design proposals. These proposals
+  leave the storage format unchanged.
+
+### Contributors
+
 - @AbdelrahmanMostafa-Eng added a separate stdio MCP package
   with assistance from Codex. [PR #57](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/57)
 
