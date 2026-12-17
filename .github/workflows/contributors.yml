@@ -27,10 +27,11 @@ jobs:
 
       - name: Commit changed avatars
         run: |
-          if git diff --quiet -- README.md; then
+          git add -- README.md .github/avatars
+          if git diff --cached --quiet; then
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Refresh contributor avatars" -- README.md
+          git commit -m "Refresh contributor avatars"
           git push origin HEAD:main

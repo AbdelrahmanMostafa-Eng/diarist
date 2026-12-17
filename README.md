@@ -151,20 +151,25 @@ CI runs these on Linux, macOS and Windows for Python 3.10 to 3.14, builds the
 wheel and smoke-tests a clean install on each system. See
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Contributors
+<h2 align="center">Contributors</h2>
 
 <!-- contributors:start -->
-<p>
-  <a href="https://github.com/AbdelrahmanMostafa-Eng"><img src="https://avatars.githubusercontent.com/u/252904306?s=96" width="48" height="48" alt="@AbdelrahmanMostafa-Eng" title="@AbdelrahmanMostafa-Eng"></a>
-  <a href="https://github.com/claude"><img src="https://avatars.githubusercontent.com/u/81847?s=96" width="48" height="48" alt="@claude" title="@claude"></a>
-  <a href="https://github.com/Eric-Kambire"><img src="https://avatars.githubusercontent.com/u/202655199?s=96" width="48" height="48" alt="@Eric-Kambire" title="@Eric-Kambire"></a>
-  <a href="https://github.com/pkray2012"><img src="https://avatars.githubusercontent.com/u/262010918?s=96" width="48" height="48" alt="@pkray2012" title="@pkray2012"></a>
-  <a href="https://github.com/exitliqllm"><img src="https://avatars.githubusercontent.com/u/350709677?s=96" width="48" height="48" alt="@exitliqllm" title="@exitliqllm"></a>
-  <a href="https://github.com/apps/dependabot"><img src="https://avatars.githubusercontent.com/in/29110?s=96" width="48" height="48" alt="@dependabot[bot]" title="@dependabot[bot]"></a>
+<p align="center">
+  <a href="https://github.com/AbdelrahmanMostafa-Eng"><img src=".github/avatars/252904306.svg" width="64" height="64" alt="@AbdelrahmanMostafa-Eng" title="@AbdelrahmanMostafa-Eng"></a>
+  <a href="https://github.com/claude"><img src=".github/avatars/81847.svg" width="64" height="64" alt="@claude" title="@claude"></a>
+  <a href="https://github.com/codex"><img src=".github/avatars/267193182.svg" width="64" height="64" alt="@codex" title="@codex"></a>
+  <a href="https://github.com/Eric-Kambire"><img src=".github/avatars/202655199.svg" width="64" height="64" alt="@Eric-Kambire" title="@Eric-Kambire"></a>
+  <a href="https://github.com/pkray2012"><img src=".github/avatars/262010918.svg" width="64" height="64" alt="@pkray2012" title="@pkray2012"></a>
+  <a href="https://github.com/exitliqllm"><img src=".github/avatars/350709677.svg" width="64" height="64" alt="@exitliqllm" title="@exitliqllm"></a>
+  <a href="https://github.com/apps/dependabot"><img src=".github/avatars/49699333.svg" width="64" height="64" alt="@dependabot[bot]" title="@dependabot[bot]"></a>
 </p>
 <!-- contributors:end -->
 
-[All contributors on GitHub](https://github.com/AbdelrahmanMostafa-Eng/diarist/graphs/contributors) · [Release credits](CHANGELOG.md)
+<p align="center">
+  <a href="https://github.com/AbdelrahmanMostafa-Eng/diarist/graphs/contributors">All contributors on GitHub</a>
+  &nbsp;·&nbsp;
+  <a href="CHANGELOG.md">Release credits</a>
+</p>
 
 ## Contributing and security
 

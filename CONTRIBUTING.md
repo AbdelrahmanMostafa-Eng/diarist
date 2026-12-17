@@ -114,7 +114,8 @@ Before merging, the maintainer checks the credits against the issue, commits
 and reviews and adds anyone missed, including contributors without a commit.
 
 Each push to `main` triggers a [README avatar](README.md#contributors) update.
-Your profile appears when your first commit on `main` is linked to your GitHub account.
+Your profile appears when GitHub links your account to a commit on `main` as
+an author or co-author.
 
 ## Releases
 
