@@ -113,8 +113,8 @@ an anonymous credit or no public acknowledgement.
 Before merging, the maintainer checks the credits against the issue, commits
 and reviews and adds anyone missed, including contributors without a commit.
 
-GitHub Actions refreshes the [README avatars](README.md#contributors) from
-GitHub’s contributor list after pushes to `main` and every six hours.
+Each push to `main` triggers a [README avatar](README.md#contributors) update.
+Your profile appears when your first commit on `main` is linked to your GitHub account.
 
 ## Releases
 
