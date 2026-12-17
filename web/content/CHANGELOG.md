@@ -7,7 +7,7 @@ All notable changes to Diarist are documented here.
 ### Contributors
 
 - @AbdelrahmanMostafa-Eng requested linked contributor profile pictures for the
-  repository README. Codex added the avatar row.
+  repository README. Codex added the avatar row. [PR #104](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/104)
 
 ## [2.1.0] - 2026-12-16
 
