@@ -2,6 +2,7 @@
 
 import base64
 import json
+import math
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from html import escape
@@ -93,6 +94,11 @@ def avatar_row() -> str:
     with ThreadPoolExecutor(max_workers=6) as pool:
         portraits = list(pool.map(portrait, accounts))
     AVATARS.mkdir(exist_ok=True)
+
+    # Reserve space for gaps in GitHub's narrow README column. Balance larger groups
+    # across centered rows and let smaller screens wrap the links further.
+    size = max(48, min(64, 512 // len(accounts)))
+    rows = math.ceil(len(accounts) / 10)
     links = []
     for account, svg in zip(accounts, portraits, strict=True):
         path = AVATARS / f"{account['databaseId']}.svg"
@@ -105,9 +111,16 @@ def avatar_row() -> str:
         label = escape("@" + login)
         links.append(
             f'  <a href="{escape(profile)}"><img src=".github/avatars/{path.name}" '
-            f'width="64" height="64" alt="{label}" title="{label}"></a>'
+            f'width="{size}" height="{size}" alt="{label}" title="{label}"></a>'
         )
-    return "\n".join(['<p align="center">', *links, "</p>"])
+    columns, extra = divmod(len(links), rows)
+    lines = []
+    start = 0
+    for row in range(rows):
+        end = start + columns + (1 if row < extra else 0)
+        lines.append("\n".join(links[start:end]))
+        start = end
+    return '<p align="center">\n' + "\n  <br>\n".join(lines) + "\n</p>"
 
 
 def main() -> None:
