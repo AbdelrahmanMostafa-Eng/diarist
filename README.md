@@ -153,18 +153,18 @@ wheel and smoke-tests a clean install on each system. See
 
 ## Contributors
 
+<!-- contributors:start -->
 <p>
   <a href="https://github.com/AbdelrahmanMostafa-Eng"><img src="https://avatars.githubusercontent.com/u/252904306?s=96" width="48" height="48" alt="@AbdelrahmanMostafa-Eng" title="@AbdelrahmanMostafa-Eng"></a>
   <a href="https://github.com/claude"><img src="https://avatars.githubusercontent.com/u/81847?s=96" width="48" height="48" alt="@claude" title="@claude"></a>
-  <a href="https://github.com/apps/dependabot"><img src="https://avatars.githubusercontent.com/in/29110?s=96" width="48" height="48" alt="Dependabot" title="Dependabot"></a>
+  <a href="https://github.com/apps/dependabot"><img src="https://avatars.githubusercontent.com/in/29110?s=96" width="48" height="48" alt="@dependabot[bot]" title="@dependabot[bot]"></a>
   <a href="https://github.com/Eric-Kambire"><img src="https://avatars.githubusercontent.com/u/202655199?s=96" width="48" height="48" alt="@Eric-Kambire" title="@Eric-Kambire"></a>
   <a href="https://github.com/exitliqllm"><img src="https://avatars.githubusercontent.com/u/350709677?s=96" width="48" height="48" alt="@exitliqllm" title="@exitliqllm"></a>
   <a href="https://github.com/pkray2012"><img src="https://avatars.githubusercontent.com/u/262010918?s=96" width="48" height="48" alt="@pkray2012" title="@pkray2012"></a>
 </p>
+<!-- contributors:end -->
 
 [All contributors on GitHub](https://github.com/AbdelrahmanMostafa-Eng/diarist/graphs/contributors) · [Release credits](CHANGELOG.md)
-
-Codex contributed to the Diarist 2.0 migration and release verification.
 
 ## Contributing and security
 

@@ -1,0 +1,39 @@
+name: Refresh contributor avatars
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # GitHub caches contributor data for several hours after a merge.
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: contributor-avatars
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main' && !github.event.repository.fork
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: Generate the avatar row from GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/update_contributors.py
+
+      - name: Commit changed avatars
+        run: |
+          if git diff --quiet -- README.md; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh contributor avatars" -- README.md
+          git push origin HEAD:main

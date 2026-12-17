@@ -6,8 +6,8 @@ All notable changes to Diarist are documented here.
 
 ### Contributors
 
-- @AbdelrahmanMostafa-Eng requested linked contributor profile pictures for the
-  repository README. Codex added the avatar row. [PR #104](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/104)
+- @AbdelrahmanMostafa-Eng requested automatic updates to the contributor
+  avatars in the README. [PR #104](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/104)
 
 ## [2.1.0] - 2026-12-16
 
@@ -25,69 +25,68 @@ All notable changes to Diarist are documented here.
 
 ### Contributors
 
-- @AbdelrahmanMostafa-Eng prepared and verified the 2.1.0 release
-  with assistance from Codex. [PR #66](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/66)
+- @AbdelrahmanMostafa-Eng prepared and verified the 2.1.0 release.
+  [PR #66](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/66)
 
-- @AbdelrahmanMostafa-Eng added a separate stdio MCP package
-  with assistance from Codex. [PR #57](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/57)
+- @AbdelrahmanMostafa-Eng added a separate stdio MCP package.
+  [PR #57](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/57)
 
-- @AbdelrahmanMostafa-Eng documented the fetch schema and added completions
-  with assistance from Codex. [PR #55](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/55)
+- @AbdelrahmanMostafa-Eng documented the fetch schema and added completions.
+  [PR #55](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/55)
 
-- @AbdelrahmanMostafa-Eng added read-only vault diagnostics
-  with assistance from Codex. [PR #53](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/53)
+- @AbdelrahmanMostafa-Eng added read-only vault diagnostics.
+  [PR #53](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/53)
 
-- @AbdelrahmanMostafa-Eng added compact JSON and fenced Markdown to fetch
-  with assistance from Codex. [PR #64](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/64)
+- @AbdelrahmanMostafa-Eng added compact JSON and fenced Markdown to fetch.
+  [PR #64](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/64)
 
-- @AbdelrahmanMostafa-Eng added reversible setup for project instructions
-  with assistance from Codex. [PR #56](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/56)
+- @AbdelrahmanMostafa-Eng added reversible setup for project instructions.
+  [PR #56](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/56)
 
-- @AbdelrahmanMostafa-Eng added secret warnings and sensitivity filters
-  with assistance from Codex. [PR #54](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/54)
+- @AbdelrahmanMostafa-Eng added secret warnings and sensitivity filters.
+  [PR #54](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/54)
 
-- @AbdelrahmanMostafa-Eng added memory inspection, search and transfer
-  with assistance from Codex. [PR #52](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/52)
+- @AbdelrahmanMostafa-Eng added memory inspection, search and transfer.
+  [PR #52](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/52)
 
-- @AbdelrahmanMostafa-Eng documented the installation matrix
-  with assistance from Codex. [PR #65](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/65)
+- @AbdelrahmanMostafa-Eng documented the installation matrix.
+  [PR #65](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/65)
 
-- @AbdelrahmanMostafa-Eng added the typed vault API and tested scoped reads
-  with assistance from Codex. [PR #51](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/51)
+- @AbdelrahmanMostafa-Eng added the typed vault API and tested scoped reads.
+  [PR #51](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/51)
 
-- @AbdelrahmanMostafa-Eng proposed optional encrypted sync
-  with assistance from Codex. [PR #58](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/58)
+- @AbdelrahmanMostafa-Eng proposed optional encrypted sync.
+  [PR #58](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/58)
 
 - @AbdelrahmanMostafa-Eng prepared the contribution and private reporting
-  policies with assistance from Codex. [PR #41](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/41)
+  policies. [PR #41](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/41)
 
-- @AbdelrahmanMostafa-Eng proposed alternative key sources
-  with assistance from Codex. [PR #59](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/59)
+- @AbdelrahmanMostafa-Eng proposed alternative key sources.
+  [PR #59](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/59)
 
 - @Eric-Kambire documented how changes to matching memories affect fetch pages.
   [PR #43](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/43)
 
-- @AbdelrahmanMostafa-Eng proposed a separate personal vault
-  with assistance from Codex. [PR #60](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/60)
+- @AbdelrahmanMostafa-Eng proposed a separate personal vault.
+  [PR #60](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/60)
 
 - @exitliqllm tested missing pipx and child exit forwarding in the packed npm
   launcher. [PR #45](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/45)
 
-- @AbdelrahmanMostafa-Eng proposed memory relations and expiry
-  with assistance from Codex. [PR #61](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/61)
+- @AbdelrahmanMostafa-Eng proposed memory relations and expiry.
+  [PR #61](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/61)
 
 - @pkray2012 documented the status exit codes and initialized field.
   [PR #44](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/44)
 
-- @AbdelrahmanMostafa-Eng proposed a read-only local viewer
-  with assistance from Codex. [PR #62](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/62)
+- @AbdelrahmanMostafa-Eng proposed a read-only local viewer.
+  [PR #62](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/62)
 
 ## [2.0.0] - 2026-12-10
 
 ### Contributors
 
-- @AbdelrahmanMostafa-Eng prepared the Diarist migration and release. Codex
-  co-authored the rename, compatibility checks and release verification.
+- @AbdelrahmanMostafa-Eng prepared the Diarist migration and release.
   [PR #9](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/9)
 
 Agent-Vault is now Diarist. The Python distribution, module and CLI are named

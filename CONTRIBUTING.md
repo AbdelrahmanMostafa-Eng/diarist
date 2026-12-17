@@ -112,8 +112,9 @@ an anonymous credit or no public acknowledgement.
 
 Before merging, the maintainer checks the credits against the issue, commits
 and reviews and adds anyone missed, including contributors without a commit.
-For a first-time contributor who wants a profile link, add their GitHub avatar
-to the [README's contributor row](README.md#contributors) alongside their changelog credit.
+
+GitHub Actions refreshes the [README avatars](README.md#contributors) from
+GitHub’s contributor list after pushes to `main` and every six hours.
 
 ## Releases
 
