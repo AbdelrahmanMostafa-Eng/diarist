@@ -17,7 +17,7 @@ from diarist import (
     fs,
 )
 from tests.conftest import sql
-from tests.helpers import copy_fixture, hold_vault_lock, run_cli, tree_digest
+from tests.helpers import BENIGN_EXAMPLES, copy_fixture, hold_vault_lock, run_cli, tree_digest
 
 
 def test_consumer(tmp_path, capsys):
@@ -126,3 +126,11 @@ def test_guard_modes(project):
         "00000000-0000-0000-0000-000000000000",
     ):
         assert not v.record(text).warnings
+
+
+def test_benign_examples_api(project):
+    v = Vault.open(project)
+    for example in BENIGN_EXAMPLES:
+        mem = v.record(example["content"], secret_guard="strict")
+        assert mem.warnings == ()
+        assert mem.memory.content == example["content"]

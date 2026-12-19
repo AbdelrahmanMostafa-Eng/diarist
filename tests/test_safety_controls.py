@@ -4,7 +4,7 @@ import pytest
 
 from diarist import Vault
 from diarist.output import render_json
-from tests.helpers import run_cli, tree_digest
+from tests.helpers import BENIGN_EXAMPLES, run_cli, tree_digest
 
 
 @pytest.mark.parametrize(
@@ -57,3 +57,19 @@ def test_scoped_views(project):
         r = run_cli(*command, *args)
         assert r.returncode == 0 and rows[1].id in r.stdout
         assert all(m.id not in r.stdout for m in state.memories if m != rows[1])
+
+
+def test_benign_examples_cli(project):
+    for example in BENIGN_EXAMPLES:
+        content = example["content"]
+        r = run_cli(
+            "record",
+            "--stdin",
+            "--path",
+            str(project),
+            input_bytes=content.encode("utf-8"),
+            env={"DIARIST_SECRET_GUARD": "strict"},
+        )
+        assert r.returncode == 0
+        assert r.stderr == ""
+        assert json.loads(r.stdout)["memory"]["content"] == content
