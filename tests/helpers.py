@@ -17,6 +17,26 @@ REPO = Path(__file__).resolve().parents[1]
 FIXTURES = REPO / "tests" / "fixtures" / "v1.0.0"
 IS_WINDOWS = os.name == "nt"
 
+# Shared table of harmless false-positive candidates that resemble keys or IDs
+# but represent ordinary non-sensitive content.
+BENIGN_EXAMPLES = [
+    {
+        "name": "uuid_v4",
+        "content": "123e4567-e89b-12d3-a456-426614174000",
+        "description": "Standard UUID v4 formatted identifier used in non-secret correlation tracing.",
+    },
+    {
+        "name": "sha256_digest",
+        "content": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "description": "Synthetic sha256 build digest prefix often found in package indices and manifests.",
+    },
+    {
+        "name": "ordinary_prose",
+        "content": "Use UTC for timestamps across all services and database columns.",
+        "description": "Ordinary technical documentation text without credentials or tokens.",
+    },
+]
+
 
 def fixture_info(case: str) -> dict[str, Any]:
     data: dict[str, Any] = json.loads((FIXTURES / case / "fixture.json").read_text("utf-8"))
