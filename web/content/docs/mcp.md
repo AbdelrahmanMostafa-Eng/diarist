@@ -6,7 +6,7 @@ Install both distributions from the same checkout in a clean environment.
 The 2.0.0 core lacks the public Vault API.
 
 ```sh
-python -m pip install --uploaded-prior-to 2026-12-01T00:00:00Z -c packages/diarist-mcp/constraints.txt . ./packages/diarist-mcp
+python -m pip install --uploaded-prior-to 2026-12-05T00:00:00Z -c packages/diarist-mcp/constraints.txt . ./packages/diarist-mcp
 ```
 
 Set the client's command to the installed `diarist-mcp` executable. Set
