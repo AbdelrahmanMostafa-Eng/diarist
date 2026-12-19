@@ -1,0 +1,37 @@
+name: Refresh contributor avatars
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: contributor-avatars
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main' && !github.event.repository.fork
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: Read commit authors from the checked-out revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/update_contributors.py
+
+      - name: Commit changed avatars
+        run: |
+          git add -- README.md .github/avatars
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh contributor avatars"
+          git push origin HEAD:main

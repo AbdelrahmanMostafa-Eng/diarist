@@ -151,16 +151,32 @@ CI runs these on Linux, macOS and Windows for Python 3.10 to 3.14, builds the
 wheel and smoke-tests a clean install on each system. See
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## License
+<h2 align="center">Contributors</h2>
 
-MIT. See [LICENSE](LICENSE).
+<!-- contributors:start -->
+<p align="center">
+  <a href="https://github.com/AbdelrahmanMostafa-Eng"><img src=".github/avatars/252904306.svg" width="64" height="64" alt="@AbdelrahmanMostafa-Eng" title="@AbdelrahmanMostafa-Eng"></a>
+  <a href="https://github.com/claude"><img src=".github/avatars/81847.svg" width="64" height="64" alt="@claude" title="@claude"></a>
+  <a href="https://github.com/codex"><img src=".github/avatars/267193182.svg" width="64" height="64" alt="@codex" title="@codex"></a>
+  <a href="https://github.com/Eric-Kambire"><img src=".github/avatars/202655199.svg" width="64" height="64" alt="@Eric-Kambire" title="@Eric-Kambire"></a>
+  <a href="https://github.com/pkray2012"><img src=".github/avatars/262010918.svg" width="64" height="64" alt="@pkray2012" title="@pkray2012"></a>
+  <a href="https://github.com/exitliqllm"><img src=".github/avatars/350709677.svg" width="64" height="64" alt="@exitliqllm" title="@exitliqllm"></a>
+  <a href="https://github.com/apps/dependabot"><img src=".github/avatars/49699333.svg" width="64" height="64" alt="@dependabot[bot]" title="@dependabot[bot]"></a>
+</p>
+<!-- contributors:end -->
 
-## Contributors
-
-Codex contributed to the Diarist 2.0 migration and release verification.
+<p align="center">
+  <a href="https://github.com/AbdelrahmanMostafa-Eng/diarist/graphs/contributors">All contributors on GitHub</a>
+  &nbsp;·&nbsp;
+  <a href="CHANGELOG.md">Release credits</a>
+</p>
 
 ## Contributing and security
 
 Choose a [good first issue](https://github.com/AbdelrahmanMostafa-Eng/diarist/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) and use the [contributor guide](CONTRIBUTING.md) to set up and run the checks. Ask usage or design questions in [Discussions](https://github.com/AbdelrahmanMostafa-Eng/diarist/discussions).
 
 Read the [security model](docs/security-model.md) for the limits of vault encryption. To report a suspected vulnerability privately, follow the [security policy](SECURITY.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
