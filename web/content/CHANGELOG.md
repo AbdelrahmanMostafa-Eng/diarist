@@ -6,6 +6,8 @@ All notable changes to Diarist are documented here.
 
 ### Contributors
 
+- @ShashankS1011 shared benign false-positive cases across secret-guard tests.
+  [Issue #94](https://github.com/AbdelrahmanMostafa-Eng/diarist/issues/94)
 - @AbdelrahmanMostafa-Eng requested automatic updates to the contributor
   avatars in the README. [PR #104](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/104)
 

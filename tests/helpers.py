@@ -21,14 +21,14 @@ IS_WINDOWS = os.name == "nt"
 # but represent ordinary non-sensitive content.
 BENIGN_EXAMPLES = [
     {
-        "name": "uuid_v4",
+        "name": "uuid_v1",
         "content": "123e4567-e89b-12d3-a456-426614174000",
-        "description": "Standard UUID v4 formatted identifier used in non-secret correlation tracing.",
+        "description": "A UUID v1 used as a non-secret correlation ID.",
     },
     {
         "name": "sha256_digest",
         "content": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "description": "Synthetic sha256 build digest prefix often found in package indices and manifests.",
+        "description": "A SHA-256 build digest with the usual algorithm prefix.",
     },
     {
         "name": "ordinary_prose",
