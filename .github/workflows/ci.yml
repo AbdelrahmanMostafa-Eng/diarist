@@ -318,6 +318,7 @@ jobs:
           python scripts/capture_record.py --check
           node scripts/render-images.mjs --check
           npm run sync -- --check
+          npm run test:sync
 
       - name: Vercel skips a build only when web/ is unchanged
         run: npm run test:ignore
