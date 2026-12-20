@@ -162,6 +162,7 @@ wheel and smoke-tests a clean install on each system. See
   <a href="https://github.com/pkray2012"><img src=".github/avatars/262010918.svg" width="64" height="64" alt="@pkray2012" title="@pkray2012"></a>
   <a href="https://github.com/exitliqllm"><img src=".github/avatars/350709677.svg" width="64" height="64" alt="@exitliqllm" title="@exitliqllm"></a>
   <a href="https://github.com/apps/dependabot"><img src=".github/avatars/49699333.svg" width="64" height="64" alt="@dependabot[bot]" title="@dependabot[bot]"></a>
+  <a href="https://github.com/ShashankS1011"><img src=".github/avatars/90891533.svg" width="64" height="64" alt="@ShashankS1011" title="@ShashankS1011"></a>
 </p>
 <!-- contributors:end -->
 
