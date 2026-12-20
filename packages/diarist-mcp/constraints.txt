@@ -1,11 +1,11 @@
-# Tested SDK and test environment, resolved with the 2026-12-01 cutoff.
+# Tested SDK and test environment, resolved with the 2026-12-05 cutoff.
 annotated-types==0.8.0
 anyio==4.16.0
 attrs==26.1.0
 cffi==2.1.1
 click==8.5.1
 colorama==0.4.6 ; sys_platform == "win32"
-cryptography==50.0.2
+cryptography==51.0.1
 h11==0.16.0
 httpcore2==2.17.0 ; python_version >= "3.11"
 httpx2==2.17.0 ; python_version >= "3.11"
@@ -15,7 +15,7 @@ jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
 mcp==2.3.0
 mcp-types==2.3.0
-opentelemetry-api==1.45.2
+opentelemetry-api==1.46.1
 packaging==26.4
 pluggy==1.7.0
 pycparser==3.12 ; python_version >= "3.11"
