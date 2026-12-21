@@ -57,7 +57,10 @@ export function syncContent(options = {}) {
   for (const [name, expected] of sources(repo)) {
     const target = join(contentDir, name);
     const current = existsSync(target) ? readFileSync(target, "utf8") : null;
-    if (current !== null && normalizeNewlines(current) === normalizeNewlines(expected)) {
+    const matches = check && current !== null
+      ? normalizeNewlines(current) === normalizeNewlines(expected)
+      : current === expected;
+    if (matches) {
       continue;
     }
     if (check) {

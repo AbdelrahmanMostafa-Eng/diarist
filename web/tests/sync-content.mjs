@@ -4,6 +4,7 @@
  *
  *   node tests/sync-content.mjs
  */
+import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -39,6 +40,7 @@ function expectStale(name, actual, expected) {
   }
 }
 
+const canonicalVersion = '{\n  "version": "2.1.0"\n}\n';
 const base = mkdtempSync(join(tmpdir(), "sync-content-"));
 try {
   // 1. Clean LF checkout passes read-only check.
@@ -81,8 +83,19 @@ try {
   seedRepo(writeRepo, "\r\n", "2.0.0");
   syncContent({ repo: writeRepo, check: false, log: () => {} });
   const written = readFileSync(join(writeRepo, "web/content/version.json"), "utf8");
-  if (written !== '{\n  "version": "2.1.0"\n}\n') {
+  if (written !== canonicalVersion) {
     problems.push(`write mode: unexpected version.json bytes ${JSON.stringify(written)}`);
+  }
+
+  // 6. The CLI rewrites a correct-version CRLF file to canonical LF in write mode.
+  const cliRepo = join(base, "cli-write");
+  seedRepo(cliRepo, "\r\n");
+  const script = join("web", "scripts", "sync-content.mjs");
+  write(cliRepo, script, readFileSync(new URL("../scripts/sync-content.mjs", import.meta.url), "utf8"));
+  execFileSync(process.execPath, [join(cliRepo, script)], { cwd: cliRepo, timeout: 10_000 });
+  const rewritten = readFileSync(join(cliRepo, "web/content/version.json"), "utf8");
+  if (rewritten !== canonicalVersion) {
+    problems.push("CLI write mode left a correct-version CRLF file without canonical LF newlines");
   }
 } finally {
   rmSync(base, { recursive: true, force: true });
