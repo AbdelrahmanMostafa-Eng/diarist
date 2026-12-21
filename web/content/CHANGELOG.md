@@ -6,6 +6,8 @@ All notable changes to Diarist are documented here.
 
 ### Contributors
 
+- @AbdelrahmanMostafa-Eng requested the update to `diarist-agents.vercel.app`
+  for canonical links, social previews and the sitemap.
 - @Eric-Kambire made the website version sync check tolerate CRLF checkouts
   while keeping version.json LF-generated and drift detection intact.
   [Issue #102](https://github.com/AbdelrahmanMostafa-Eng/diarist/issues/102)
