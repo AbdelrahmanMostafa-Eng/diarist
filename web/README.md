@@ -17,10 +17,15 @@ Node 22 (22.12 or newer; the Vercel build and CI use Node 22):
 
 ```bash
 npm ci
-npm run sync     # copy docs/ and CHANGELOG.md into content/
+npm run sync     # copy docs/ and CHANGELOG.md into content/ (writes LF version.json)
 npm run build    # write dist/
 npm run serve    # serve dist/ like Vercel (clean URLs, 404 status, vercel.json headers)
 ```
+
+`npm run sync` generates `content/version.json` with LF newlines to match the
+Git index; `npm run sync -- --check` stays read-only and normalizes CRLF to LF
+during comparison so clean Windows and LF checkouts agree while still flagging
+wrong versions or changed documents.
 
 After changing the CLI, regenerate the captured record and images from the
 repository root (Python environment with Diarist's dev extras):
@@ -34,7 +39,8 @@ cd web && npm run sync && node scripts/render-images.mjs
 ## Checks (run in CI)
 
 ```bash
-npm run sync -- --check            # content/ matches docs/ and CHANGELOG.md
+npm run sync -- --check            # content/ matches docs/, CHANGELOG.md and version.json (LF/CRLF-tolerant, read-only)
+npm run test:sync                  # sync-content handles LF/CRLF checkouts and still catches version or doc drift
 npm run check:types                # TypeScript checking of the build and test scripts
 npm run build
 npm run lint                       # ESLint and html-validate on dist/
