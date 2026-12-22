@@ -243,7 +243,7 @@ jobs:
       - name: Install both local distributions
         run: |
           python -m pip install pip==26.2.1 setuptools==84.2.1
-          python -m pip install --uploaded-prior-to 2026-12-05T00:00:00Z -c packages/diarist-mcp/constraints.txt . ./packages/diarist-mcp pytest
+          python -m pip install --uploaded-prior-to 2026-12-18T00:00:00Z -c packages/diarist-mcp/constraints.txt . ./packages/diarist-mcp pytest
       - name: Exercise installed server with the official client
         run: python -m pytest packages/diarist-mcp/tests
       - name: Locate the tested packages
