@@ -26,7 +26,7 @@
   "dependencies": {
     "@fontsource-variable/archivo": "5.3.1",
     "@fontsource/ibm-plex-mono": "5.3.2",
-    "marked": "18.4.1"
+    "marked": "18.4.2"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -35,9 +35,9 @@
     "chrome-launcher": "1.2.3",
     "eslint": "10.17.0",
     "globals": "17.15.0",
-    "html-validate": "11.28.0",
-    "lighthouse": "13.8.0",
-    "playwright": "1.66.0",
-    "typescript": "7.0.2"
+    "html-validate": "11.29.0",
+    "lighthouse": "13.9.0",
+    "playwright": "1.66.1",
+    "typescript": "7.1.2"
   }
 }
