@@ -57,7 +57,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # Use the Intel pool while Arm64 runner acquisition is unreliable.
+        os: [ubuntu-latest, macos-26-intel, windows-latest]
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
     env:
       DIARIST_STRESS_SECONDS: "6"
@@ -110,7 +111,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, macos-26-intel, windows-latest]
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -178,7 +179,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-26-intel]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -228,7 +229,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, macos-26-intel, windows-latest]
         python: ["3.10", "3.14"]
     steps:
       - name: Check out repository
@@ -243,7 +244,7 @@ jobs:
       - name: Install both local distributions
         run: |
           python -m pip install pip==26.2.1 setuptools==84.2.1
-          python -m pip install --uploaded-prior-to 2026-12-05T00:00:00Z -c packages/diarist-mcp/constraints.txt . ./packages/diarist-mcp pytest
+          python -m pip install --uploaded-prior-to 2026-12-18T00:00:00Z -c packages/diarist-mcp/constraints.txt . ./packages/diarist-mcp pytest
       - name: Exercise installed server with the official client
         run: python -m pytest packages/diarist-mcp/tests
       - name: Locate the tested packages
