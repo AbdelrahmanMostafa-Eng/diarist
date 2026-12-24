@@ -13,7 +13,7 @@ from .errors import (
 from .models import Memory
 from .safety import SecretDetectedError
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 
 __all__ = [
     "Vault",

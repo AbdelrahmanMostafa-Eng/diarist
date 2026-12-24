@@ -335,9 +335,10 @@ async function checkDetails(page, path) {
     }
   }
   // Code blocks wrap instead of scrolling; a copy is still the exact text,
-  // one line per line, blank lines included.
+  // one line per line, blank lines included. A block hidden behind the
+  // install switch is checked below, once its choice shows it.
   const garbled = await page.locator("pre:has(> code)").evaluateAll((blocks) =>
-    blocks.filter((block) => {
+    blocks.filter((block) => block.checkVisibility()).filter((block) => {
       const expected = [...block.querySelectorAll(".ln")].map((line) => line.textContent).join("\n");
       const range = document.createRange();
       range.selectNodeContents(block);
@@ -350,6 +351,26 @@ async function checkDetails(page, path) {
     }).length,
   );
   if (garbled) problems.push(`${path}: ${garbled} code block(s) do not copy as their exact lines`);
+  // Each install choice shows exactly its own command, which copies exactly.
+  for (const choice of await page.locator(".install-switch input").all()) {
+    const id = /** @type {string} */ (await choice.getAttribute("id"));
+    await page.locator(`label[for="${id}"]`).click();
+    const shown = await page.locator(".install-panel").evaluateAll((panels) =>
+      panels.filter((panel) => panel.checkVisibility()).map((panel) => {
+        const range = document.createRange();
+        range.selectNodeContents(panel);
+        const selection = /** @type {Selection} */ (getSelection());
+        selection.removeAllRanges();
+        selection.addRange(range);
+        const copied = selection.toString().trim();
+        selection.removeAllRanges();
+        return { id: panel.id, copied, expected: (panel.querySelector(".ln")?.textContent ?? "").trim() };
+      }),
+    );
+    if (shown.length !== 1 || shown[0].id !== id.replace("install-", "install-panel-") || shown[0].copied !== shown[0].expected || !shown[0].expected) {
+      problems.push(`${path}: choosing ${id} does not show exactly its own install command (${JSON.stringify(shown)})`);
+    }
+  }
   // No short word in a code block or the JSON panel can break across lines.
   const breakable = await page.locator("pre.code .ln, pre.json .ln").evaluateAll((lines) =>
     lines.flatMap((line) => {

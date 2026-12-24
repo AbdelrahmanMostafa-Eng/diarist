@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from . import archive, db, fs, vault
+from . import archive, db, fs, vault, viewer
 from .errors import ValidationError
 from .gitguard import exposed_to_git
 from .lifecycle import check_backup_destination
@@ -106,7 +106,9 @@ def encode(rows: tuple[Memory, ...], *, markdown: bool = False) -> bytes:
     return data
 
 
-def export_file(root: Path, path: Path, *, markdown: bool, force: bool) -> int:
+def export_file(
+    root: Path, path: Path, *, markdown: bool = False, force: bool, html: bool = False
+) -> int:
     emit_warning("Export contains decrypted memories. Keep the file private and outside Git.")
     with (
         fs.external_file(path) as target,
@@ -118,10 +120,10 @@ def export_file(root: Path, path: Path, *, markdown: bool, force: bool) -> int:
             if not force:
                 raise TransferError("Export file exists. Use --force to replace an export")
             previous = target.read(MAX_BYTES)
-            if not previous.startswith(_HEADER.encode()):
+            if not previous.startswith((_HEADER.encode(), viewer.HTML_HEADER.encode())):
                 decode(previous)
         rows = tuple(vault.query_memories(session, kind=None, tag=None, limit=None, offset=0))
-        data = encode(rows, markdown=markdown)
+        data = viewer.render(rows) if html else encode(rows, markdown=markdown)
         if exposed_to_git(target.path):
             emit_warning("Git can include the decrypted file")
         target.publish(data, existing)

@@ -67,6 +67,19 @@ def main() -> int:
         state = run("fetch", str(project), "--kind", "decision", module=True)
         assert [m["content"] for m in state["memories"]] == ["Use SQLite for local memory"]  # type: ignore[index]
         assert run("verify", str(project))["status"] == "ok"
+        recalled = subprocess.run(
+            [executable, "recall", str(project), "--hook", "claude-code"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        context = json.loads(recalled.stdout)["hookSpecificOutput"]["additionalContext"]
+        assert "Use SQLite for local memory" in context, context
+        page = base / "memories.html"
+        assert run("export", str(page), "--format", "html", "--path", str(project)) == {
+            "exported": 1
+        }
+        assert "Use SQLite for local memory" in page.read_text(encoding="ascii")
         archive = base / "backups" / "vault.zip"
         run("backup", str(archive), "--path", str(project))
         run("rotate-key", str(project))

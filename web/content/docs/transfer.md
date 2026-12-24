@@ -34,13 +34,30 @@ the project that should receive the data.
 diarist export out.json --format json
 diarist import out.json
 diarist export report.md --format markdown
+diarist export memories.html --format html
 ```
 
-Both files include **decrypted data at every sensitivity**. They omit vault keys.
-Markdown is for reading only. Each memory is labeled and fenced. Use the JSON
-file to transfer records. Neither file replaces a [backup](backup-and-restore.md).
+All three files include **decrypted data at every sensitivity**. They omit vault keys.
+Markdown and HTML are for reading only. Each memory is labeled and fenced in
+Markdown. Use the JSON file to transfer records. None of them replaces a
+[backup](backup-and-restore.md).
+
+### Read memories in a browser
+
+`--format html` writes one self-contained page that opens in any browser,
+offline, with no server or installed software. It lists every memory with its
+kind, sensitivity, time, tags and source, and offers search plus kind, tag and
+sensitivity filters. Without JavaScript it still shows every memory.
+
+Every stored field is escaped and shown as text, never as HTML, Markdown or
+links. Control, format and direction characters appear as `\uXXXX` escapes,
+as in compact fetch output. A Content-Security-Policy pinned to the page's own
+style and script blocks every other script, style, image, font, frame, form
+and connection. The page is plaintext on disk: delete it when you are done,
+and remember that browser history, caches, extensions and screen sharing can
+see what it shows.
 Use a regular file with one link, no parent traversal and no linked directories.
-Only use --force to replace a previous Diarist export. The replacement check
+Only use --force to replace a previous Diarist export (JSON, Markdown or HTML). The replacement check
 reads up to 64 MiB. Do not edit the destination concurrently. After a forced
 stop, a private .diarist-export-* directory next to the file may hold plaintext.
 Keep it private. Its ignore rule helps prevent accidental Git staging.

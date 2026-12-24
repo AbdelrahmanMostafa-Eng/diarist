@@ -240,7 +240,10 @@ def build_parser() -> argparse.ArgumentParser:
         transfer.add_argument("--path", default=".", help=PROJECT_HELP)
         if command == "export":
             transfer.add_argument(
-                "--format", choices=("json", "markdown"), required=True, help="File format."
+                "--format",
+                choices=("json", "markdown", "html"),
+                required=True,
+                help="File format: json to transfer, markdown or html (an offline page) to read.",
             )
             transfer.add_argument(
                 "--force", action="store_true", help="Replace an existing Diarist export."
@@ -310,6 +313,35 @@ def build_parser() -> argparse.ArgumentParser:
     action.add_argument("--write", action="store_true", help="Apply the previewed block.")
     action.add_argument("--remove", action="store_true", help="Remove the managed block.")
     subparsers.add_parser("prompt", help="Print the static memory guidance")
+    from .recall import DEFAULT_LIMIT, HOOKS
+
+    recall_parser = subparsers.add_parser(
+        "recall",
+        help="Print recent memories as context for a new agent session",
+        description=(
+            "Print the newest memories at or below a sensitivity ceiling as labeled "
+            "Markdown for an agent to read at session start. A project without a "
+            "vault prints nothing and succeeds."
+        ),
+    )
+    recall_parser.add_argument("path", nargs="?", default=".", help=PROJECT_HELP)
+    recall_parser.add_argument(
+        "--max-sensitivity",
+        choices=SENSITIVITY_LEVELS,
+        default="normal",
+        help="Highest sensitivity to include (default: normal).",
+    )
+    recall_parser.add_argument(
+        "--limit",
+        type=_integer(1, "limit"),
+        default=DEFAULT_LIMIT,
+        help=f"Newest memories to include (default: {DEFAULT_LIMIT}).",
+    )
+    recall_parser.add_argument(
+        "--hook",
+        choices=HOOKS,
+        help="Print the JSON a session-start hook returns, for example in Claude Code.",
+    )
     check = subparsers.add_parser(
         "doctor", help="Inspect the environment and vault without decrypting"
     )
@@ -359,6 +391,20 @@ def run(args: argparse.Namespace) -> int:
             emit_display(PROMPT)
         else:
             emit_json(setup(Path.cwd(), args.agent, write=args.write, remove=args.remove))
+        return 0
+    if args.command == "recall":
+        from .recall import context, hook_output
+
+        text = context(
+            normalize_root(Path(args.path)),
+            max_sensitivity=args.max_sensitivity,
+            limit=args.limit,
+        )
+        if text is None:
+            if not args.hook:
+                emit_warning("No Diarist vault in this project; nothing to recall")
+        else:
+            emit_display(hook_output(args.hook, text) if args.hook else text)
         return 0
     if args.command == "doctor":
         from .doctor import doctor
@@ -425,7 +471,11 @@ def run(args: argparse.Namespace) -> int:
         root = normalize_root(Path(args.path))
         if args.command == "export":
             count = export_file(
-                root, Path(args.file), markdown=args.format == "markdown", force=args.force
+                root,
+                Path(args.file),
+                markdown=args.format == "markdown",
+                html=args.format == "html",
+                force=args.force,
             )
             emit_json({"exported": count})
         else:

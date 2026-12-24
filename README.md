@@ -1,60 +1,101 @@
-# Diarist
+<h1 align="center">Diarist</h1>
 
-**Diarist is a local, encrypted memory store for AI agents.** It keeps a
-project's decisions, facts, constraints, to-dos and notes in an SQLite database
-inside the project (`.diarist/`), with every memory encrypted. Agents write
-memories with `diarist record` and read the whole state back as one JSON
-document with `diarist fetch`, so a new session can start from what earlier
-sessions learned. There is no server, account or network access.
+<p align="center"><strong>Encrypted, local memory for AI agents.</strong><br>
+Record a decision once. Every future agent session starts from it.</p>
 
-Documentation: [Quick start](docs/quickstart.md) and [CLI reference](docs/cli-reference.md).
+<p align="center">
+  <a href="https://github.com/AbdelrahmanMostafa-Eng/diarist/actions/workflows/ci.yml"><img src="https://github.com/AbdelrahmanMostafa-Eng/diarist/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://pypi.org/project/diarist/"><img src="https://img.shields.io/pypi/v/diarist" alt="PyPI version"></a>
+  <a href="https://pypi.org/project/diarist/"><img src="https://img.shields.io/pypi/pyversions/diarist" alt="Supported Python versions"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
 
-```bash
-diarist init . --name "Checkout Service"
-diarist record "Use SQLite for the local memory store" --kind decision --tag storage
-diarist fetch . --pretty
-```
+<p align="center">
+  <a href="https://diarist-agents.vercel.app">Website</a> ·
+  <a href="docs/quickstart.md">Quick start</a> ·
+  <a href="docs/cli-reference.md">CLI reference</a> ·
+  <a href="docs/security-model.md">Security model</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
-[Doctor](docs/doctor.md)
+AI coding agents forget everything between sessions. Diarist gives each
+project a memory: decisions, facts, constraints, to-dos and notes, kept in an
+encrypted SQLite database inside the project (`.diarist/`). Agents write with
+`diarist record` and read the state back with `diarist fetch` or
+`diarist recall`. There is no server, no account and no network access, and
+it works the same on Linux, macOS and Windows.
 
-[Completions](docs/completions.md) and [fetch schema](docs/schema/fetch-1.0.json)
-
-[MCP](docs/mcp.md)
+- **Private by default.** Every memory is encrypted; the vault ignores itself
+  in Git and is readable only by your user account.
+- **Works with any agent.** Claude Code, Codex, Cursor, Copilot, Gemini CLI,
+  Cline, Aider, Zed and Junie read it through their project instructions, and
+  Claude Code can load it automatically at every session start.
+- **Readable by people, too.** Export a self-contained page that anyone can
+  open in a browser, with search and filters, no terminal needed.
+- **Hard to break.** Every command takes a lock, writes are crash-safe,
+  backups are verified before they are trusted, and 1.0.0 vaults keep working.
 
 ## Install
 
-Diarist supports Python 3.10 or newer on Linux, macOS, and Windows. Install the CLI with [pipx](https://pipx.pypa.io/):
+| You have | Run |
+| --- | --- |
+| Linux or macOS, no Python needed | `curl -fsSL https://diarist-agents.vercel.app/install.sh \| sh` |
+| Windows, no Python needed | `irm https://diarist-agents.vercel.app/install.ps1 \| iex` |
+| Python 3.10+ and [pipx](https://pipx.pypa.io/) | `pipx install diarist` |
+| [uv](https://docs.astral.sh/uv/) | `uvx diarist --help` |
+| Node.js and pipx | `npx diarist --help` |
 
-```sh
-pipx install diarist
+The standalone executables ship with each GitHub release from 2.2.0. The
+install scripts verify them against the release's `SHA256SUMS` and change
+nothing if the check fails. See the [install guide](docs/quickstart.md#install)
+for versions, folders, manual downloads, virtual environments and containers.
+
+## Sixty seconds
+
+```bash
+cd your-project
+diarist init . --name "Checkout Service"
+diarist record "Use SQLite for the local memory store" --kind decision --tag storage
+diarist record "Never log card numbers" --kind constraint --sensitivity private
+diarist fetch . --pretty                          # the whole state as JSON
+diarist recall                                    # agent-ready context
+diarist export ~/memories.html --format html      # browse it in any browser
+diarist agent-setup --agent claude --write        # tell your agent to use it
 ```
 
-Inside an existing Python virtual environment, use `python -m pip install diarist`.
-With Node.js and pipx on your PATH, `npx diarist --help` runs the matching Python release.
-
-See the [install matrix](docs/quickstart.md#install) for uvx, a virtual
-environment, a container example and the results on Windows.
+To have Claude Code read the memories at the start of every session, add one
+[SessionStart hook](docs/agents.md#automatic-recall) that runs
+`diarist recall --hook claude-code`.
 
 ## Commands
 
 | Command | Does |
 | --- | --- |
 | `diarist init [PATH] [--name NAME]` | Create a vault in `PATH/.diarist` (key, database, lock, `.gitignore`). |
-| `diarist record [CONTENT] [--stdin \| --file FILE] [--kind KIND] [--tag TAG]... [--source SOURCE] [--sensitivity LEVEL] [--path PATH]` | Encrypt and store one memory. Use `--stdin` or `--file` for sensitive text. |
+| `diarist record [CONTENT] [--stdin \| --file FILE] [--kind KIND] [--tag TAG]... [--source SOURCE] [--sensitivity LEVEL] [--strict-secrets] [--path PATH]` | Encrypt and store one memory. Use `--stdin` or `--file` for sensitive text. |
 | `diarist fetch [PATH] [--kind KIND] [--tag TAG] [--limit N] [--offset N] [--max-sensitivity LEVEL] [--format FORMAT] [--pretty]` | Print the project and matching memories, newest first. See [output formats](docs/memory-schema.md#output-formats). |
+| `diarist recall [PATH] [--max-sensitivity LEVEL] [--limit N] [--hook claude-code]` | Print recent memories with trust guidance for a new agent session. |
+| `diarist list`, `show ID`, `search QUERY` | Browse metadata, read one memory, or search decrypted content locally. |
+| `diarist export FILE --format json\|markdown\|html` | Write decrypted memories to transfer (JSON) or to read (Markdown, or an offline HTML page). |
+| `diarist import FILE` | Add the memories from a JSON export, after an automatic backup. |
 | `diarist status [PATH]` | Report vault state without decrypting anything. |
 | `diarist verify [PATH] [--repair]` | Check the key, the database, every memory and the search index; `--repair` also finishes interrupted operations, migrates, rebuilds the index and restricts permissions. |
-| `diarist migrate-name [PATH]` | Verify and move an existing `.agentvault` directory to `.diarist`. |
-| `diarist migrate [PATH]` | Upgrade a vault made by 1.0.0, after an automatic backup. |
+| `diarist doctor [PATH] [--json]` | Inspect the environment and vault without decrypting. |
 | `diarist backup ARCHIVE [--path PATH] [--force]` | Write a verified ZIP backup. It contains the key. |
 | `diarist restore ARCHIVE [--path PATH] [--force]` | Verify an archive completely, then install it. |
 | `diarist rotate-key [PATH]` | Re-encrypt every memory under a new key. |
 | `diarist forget ID [--path PATH]` | Permanently delete one memory. |
+| `diarist agent-setup [--agent AGENT] [--write \| --remove]`, `prompt` | Preview, add or remove the Diarist section in an agent's project instructions, or print it. |
+| `diarist completion SHELL` | Print a shell completion script. |
+| `diarist migrate [PATH]`, `migrate-name [PATH]` | Upgrade a vault made by 1.0.0, or move `.agentvault` to `.diarist`. |
 
-Successful commands exit 0. List, show, search and `fetch --format markdown` print labeled data. Doctor prints findings and accepts `--json`. Completion prints a shell script. Prompt prints text. Other commands print JSON. Failures print one
+Successful commands exit 0. List, show, search, recall and `fetch --format markdown` print labeled data. Doctor prints findings and accepts `--json`. Completion prints a shell script. Prompt prints text. Other commands print JSON. Failures print one
 `diarist: error: ...` line and exit 1 (2 for malformed usage, 130 for
 Ctrl+C), never a traceback, key or plaintext. The full reference is
 [docs/cli-reference.md](docs/cli-reference.md), generated from the parser.
+The same features are available from Python through the typed
+[Vault API](docs/api.md) and to MCP clients through the separate
+[stdio adapter](docs/mcp.md).
 
 ## What it protects, and what it does not
 
@@ -127,7 +168,11 @@ Rotating the key does not protect memories that were already committed.
 diarist/
 ├── src/diarist/          the package (cli, vault, lifecycle, archive, crypto, ...)
 ├── tests/                pytest suite; tests/fixtures/v1.0.0 holds 1.0.0-made fixtures
-├── scripts/              CLI reference generator, clean-install smoke test
+├── scripts/              CLI reference generator, smoke tests, standalone build
+├── packaging/            entry point and read-me for the standalone executables
+├── packages/diarist-mcp/ the separate MCP stdio adapter
+├── install.sh            one-line installer for Linux and macOS
+├── install.ps1           one-line installer for Windows
 ├── docs/                 user documentation (also rendered on the website)
 ├── web/                  the website (static, generated from docs/ and CHANGELOG.md)
 └── .github/workflows/    CI

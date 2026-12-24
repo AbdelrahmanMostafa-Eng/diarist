@@ -17,6 +17,41 @@ setup is removed. An existing empty file stays empty. Created directories stay
 in place. Avoid simultaneous edits. If a marker is ambiguous, review the file
 yourself. No command here reads stored memories.
 
+## Automatic recall
+
+`diarist recall` prints the newest memories at or below a sensitivity
+ceiling (normal by default, 50 memories) as labeled, fenced Markdown, after
+the same trust guidance as `diarist prompt`. Any agent can run it at session
+start. A project without a vault prints nothing and exits 0.
+
+```text
+diarist recall
+diarist recall --max-sensitivity private --limit 20
+```
+
+In Claude Code, a `SessionStart` hook can hand the memories to every new
+session without the agent running anything. Add this to the project's
+`.claude/settings.json` (or to `~/.claude/settings.json` for every project):
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "diarist recall --hook claude-code" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+The hook runs in the project directory and prints the JSON Claude Code reads
+as `hookSpecificOutput.additionalContext`. Projects without a vault are
+skipped silently. Memories reach the model as context, so keep the ceiling at
+normal unless the session may see more, and read the trust boundary below.
+
 ## Project files
 
 Official documentation checked 15 December 2026. The managed section belongs
