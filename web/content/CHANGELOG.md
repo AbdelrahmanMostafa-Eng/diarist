@@ -8,8 +8,9 @@ All notable changes to Diarist are documented here.
 
 - Scope write-capable GitHub Actions token permissions to the individual jobs
   that need them.
-- Lock Python CI dependencies and require pull-request reviews and passing
-  checks before merging to `main`.
+- Lock Python CI dependencies, use safe `filelock` versions across supported
+  Python releases and require pull-request reviews and passing checks before
+  merging to `main`.
 
 ### Contributors
 

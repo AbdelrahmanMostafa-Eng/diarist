@@ -33,7 +33,7 @@ jobs:
         uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
 
       - name: Install development dependencies
-        run: uv sync --locked --extra dev --no-build-isolation
+        run: uv sync --locked --extra dev
 
       - name: Check formatting
         run: uv run --locked ruff format --check src tests scripts web/scripts
@@ -78,7 +78,7 @@ jobs:
         uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
 
       - name: Install development dependencies
-        run: uv sync --locked --extra dev --no-build-isolation
+        run: uv sync --locked --extra dev
 
       - name: Run tests with coverage
         run: uv run --locked python -m pytest -m "not slow" --cov=diarist --cov-report=term-missing
@@ -102,7 +102,7 @@ jobs:
         uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
 
       - name: Install development dependencies
-        run: uv sync --locked --extra dev --no-build-isolation
+        run: uv sync --locked --extra dev
 
       - name: Run slow tests
         run: uv run --locked python -m pytest -m slow --no-cov
@@ -131,7 +131,7 @@ jobs:
         uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
 
       - name: Install locked build dependencies
-        run: uv sync --locked --extra dev --no-build-isolation
+        run: uv sync --locked --extra dev
 
       - name: Build wheel and source distribution
         run: uv run --locked python -m build --outdir dist
@@ -201,14 +201,14 @@ jobs:
       - name: Install locked Python dependencies
         shell: pwsh
         run: |
-          uv sync --locked --extra dev --group launcher --no-build-isolation
+          uv sync --locked --extra dev --group launcher
           $bin = if ($IsWindows) { Join-Path $PWD ".venv\Scripts" } else { Join-Path $PWD ".venv\bin" }
           Add-Content -Path $env:GITHUB_PATH -Value $bin
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: "22"
-      - run: uv build --wheel --no-build-isolation --out-dir wheels
+      - run: uv build --wheel --out-dir wheels
       - name: Run packed launcher against the local Python wheel
         shell: pwsh
         run: |
@@ -263,7 +263,7 @@ jobs:
         uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
 
       - name: Install locked SDK, package and test dependencies
-        run: uv sync --project packages/diarist-mcp --locked --group test --group audit --no-build-isolation
+        run: uv sync --project packages/diarist-mcp --locked --group test --group audit
 
       - name: Exercise installed server with the official client
         run: uv run --project packages/diarist-mcp --locked --group test --group audit python -m pytest packages/diarist-mcp/tests
@@ -302,7 +302,7 @@ jobs:
 
       - name: Install Diarist and site dependencies
         run: |
-          uv sync --project .. --locked --extra dev --no-build-isolation
+          uv sync --project .. --locked --extra dev
           npm ci
 
       - name: Generated content is current
