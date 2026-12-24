@@ -12,7 +12,7 @@ All notable changes to Diarist are documented here.
 ### Contributors
 
 - @Copilot tightened GitHub Actions permissions for the security scans and
-  contributor avatar updates.
+  contributor avatar updates. [PR #113](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/113)
 - @AbdelrahmanMostafa-Eng requested the update to `diarist-agents.vercel.app`
   for canonical links, social previews and the sitemap.
 - @Eric-Kambire made the website version sync check tolerate CRLF checkouts
