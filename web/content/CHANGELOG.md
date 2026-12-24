@@ -4,8 +4,15 @@ All notable changes to Diarist are documented here.
 
 ## Unreleased
 
+### Security
+
+- Scope write-capable GitHub Actions token permissions to the individual jobs
+  that need them.
+
 ### Contributors
 
+- @Copilot tightened GitHub Actions permissions for the security scans and
+  contributor avatar updates.
 - @AbdelrahmanMostafa-Eng requested the update to `diarist-agents.vercel.app`
   for canonical links, social previews and the sitemap.
 - @Eric-Kambire made the website version sync check tolerate CRLF checkouts
