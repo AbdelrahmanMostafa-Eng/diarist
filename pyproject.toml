@@ -50,6 +50,9 @@ dev = [
   "pip-audit>=2.7.0",
 ]
 
+[dependency-groups]
+launcher = ["pipx==1.8.0"]
+
 [project.scripts]
 diarist = "diarist.cli:main"
 agent-vault = "diarist.cli:deprecated_main"

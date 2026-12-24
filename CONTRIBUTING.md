@@ -28,6 +28,12 @@ python -m pip install -e '.[dev]'
 
 ## Required checks
 
+CI uses the committed `uv.lock` files to install pinned, hash-verified Python
+dependencies. When changing Python dependencies, regenerate the applicable
+locks with `uv lock` at the repository root and `uv lock --project
+packages/diarist-mcp` for the MCP package, then commit both lockfiles with the
+manifest change.
+
 CI runs all of these on Linux, macOS and Windows for Python 3.10 to 3.14:
 
 ```bash

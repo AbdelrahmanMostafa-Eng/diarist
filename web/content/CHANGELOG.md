@@ -8,11 +8,14 @@ All notable changes to Diarist are documented here.
 
 - Scope write-capable GitHub Actions token permissions to the individual jobs
   that need them.
+- Lock Python CI dependencies and require pull-request reviews and passing
+  checks before merging to `main`.
 
 ### Contributors
 
 - @Copilot tightened GitHub Actions permissions for the security scans and
-  contributor avatar updates. [PR #113](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/113)
+  contributor avatar updates, locked CI dependencies and fixed flagged
+  property-test character checks.
 - @AbdelrahmanMostafa-Eng requested the update to `diarist-agents.vercel.app`
   for canonical links, social previews and the sitemap.
 - @Eric-Kambire made the website version sync check tolerate CRLF checkouts
