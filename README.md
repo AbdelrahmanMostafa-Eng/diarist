@@ -200,14 +200,15 @@ wheel and smoke-tests a clean install on each system. See
 
 <!-- contributors:start -->
 <p align="center">
-  <a href="https://github.com/AbdelrahmanMostafa-Eng"><img src=".github/avatars/252904306.svg" width="64" height="64" alt="@AbdelrahmanMostafa-Eng" title="@AbdelrahmanMostafa-Eng"></a>
-  <a href="https://github.com/claude"><img src=".github/avatars/81847.svg" width="64" height="64" alt="@claude" title="@claude"></a>
-  <a href="https://github.com/codex"><img src=".github/avatars/267193182.svg" width="64" height="64" alt="@codex" title="@codex"></a>
-  <a href="https://github.com/Eric-Kambire"><img src=".github/avatars/202655199.svg" width="64" height="64" alt="@Eric-Kambire" title="@Eric-Kambire"></a>
-  <a href="https://github.com/pkray2012"><img src=".github/avatars/262010918.svg" width="64" height="64" alt="@pkray2012" title="@pkray2012"></a>
-  <a href="https://github.com/exitliqllm"><img src=".github/avatars/350709677.svg" width="64" height="64" alt="@exitliqllm" title="@exitliqllm"></a>
-  <a href="https://github.com/apps/dependabot"><img src=".github/avatars/49699333.svg" width="64" height="64" alt="@dependabot[bot]" title="@dependabot[bot]"></a>
-  <a href="https://github.com/ShashankS1011"><img src=".github/avatars/90891533.svg" width="64" height="64" alt="@ShashankS1011" title="@ShashankS1011"></a>
+  <a href="https://github.com/AbdelrahmanMostafa-Eng"><img src=".github/avatars/252904306.svg" width="56" height="56" alt="@AbdelrahmanMostafa-Eng" title="@AbdelrahmanMostafa-Eng"></a>
+  <a href="https://github.com/claude"><img src=".github/avatars/81847.svg" width="56" height="56" alt="@claude" title="@claude"></a>
+  <a href="https://github.com/codex"><img src=".github/avatars/267193182.svg" width="56" height="56" alt="@codex" title="@codex"></a>
+  <a href="https://github.com/Eric-Kambire"><img src=".github/avatars/202655199.svg" width="56" height="56" alt="@Eric-Kambire" title="@Eric-Kambire"></a>
+  <a href="https://github.com/pkray2012"><img src=".github/avatars/262010918.svg" width="56" height="56" alt="@pkray2012" title="@pkray2012"></a>
+  <a href="https://github.com/exitliqllm"><img src=".github/avatars/350709677.svg" width="56" height="56" alt="@exitliqllm" title="@exitliqllm"></a>
+  <a href="https://github.com/apps/dependabot"><img src=".github/avatars/49699333.svg" width="56" height="56" alt="@dependabot[bot]" title="@dependabot[bot]"></a>
+  <a href="https://github.com/ShashankS1011"><img src=".github/avatars/90891533.svg" width="56" height="56" alt="@ShashankS1011" title="@ShashankS1011"></a>
+  <a href="https://github.com/Copilot"><img src=".github/avatars/223556219.svg" width="56" height="56" alt="@Copilot" title="@Copilot"></a>
 </p>
 <!-- contributors:end -->
 

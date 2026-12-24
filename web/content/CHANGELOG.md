@@ -45,10 +45,17 @@ envelope and every existing command are unchanged.
   links there. Like `restore` and `backup`, they now follow links that you
   or root own and still refuse links owned by another account.
 
+### Security
+
+- Scope write-capable GitHub Actions token permissions to the individual jobs
+  that need them.
+
 ### Contributors
 
 - @AbdelrahmanMostafa-Eng requested the 2.2.0 release: standalone executables,
   the browser viewer, automatic recall and the website redesign.
+- @Copilot tightened GitHub Actions permissions for the security scans and
+  contributor avatar updates. [PR #113](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/113)
 - @AbdelrahmanMostafa-Eng requested the update to `diarist-agents.vercel.app`
   for canonical links, social previews and the sitemap.
 - @Eric-Kambire made the website version sync check tolerate CRLF checkouts
