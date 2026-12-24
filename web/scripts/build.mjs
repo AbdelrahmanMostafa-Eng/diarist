@@ -659,8 +659,8 @@ function sessionDemo() {
     lines.map(([kind, text]) => `<span class="ln i0 session-line session-${kind}">${keepShortWords(escapeHtml(kind === "note" ? `# ${text}` : text))}</span>`),
   );
   return `<figure class="session">
-<div class="session-bar" aria-hidden="true"><span></span><span></span><span></span><b>~/checkout-service</b></div>
-<pre class="code session-body" aria-label="Terminal transcript; commands are the lines after a dollar sign"><code>${body}<span class="caret" aria-hidden="true"></span></code></pre>
+<figcaption class="session-bar"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><b>Terminal: ~/checkout-service</b></figcaption>
+<pre class="code session-body"><code>${body}<span class="caret" aria-hidden="true"></span></code></pre>
 </figure>`;
 }
 

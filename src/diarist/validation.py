@@ -348,6 +348,21 @@ def _walk_ancestors(candidate: Path, message: str) -> None:  # pragma: posix-onl
 _MAX_LINK_HOPS = 40
 
 
+def resolve_file_parents(path: Path) -> Path:  # pragma: posix-only
+    """Resolve the folders of an export, import or instruction file.
+
+    As for restore and backup, the user's own and the system's links are
+    followed (``/tmp`` and ``/var`` are links on macOS) and one owned by another
+    account is refused. The file itself is not resolved: it must not be a link.
+    The resolved folders are then pinned without following links, so a link
+    swapped in afterwards is refused.
+    """
+    _walk_ancestors(
+        path, "file path has a parent directory that is a symlink owned by another user"
+    )
+    return path.parent.resolve() / path.name
+
+
 def normalize_root(value: Path, *, must_exist: bool = True) -> Path:
     """Resolve a project path, refusing symlinked roots and untrusted parents."""
     candidate = Path(value).expanduser()

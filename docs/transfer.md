@@ -56,7 +56,9 @@ style and script blocks every other script, style, image, font, frame, form
 and connection. The page is plaintext on disk: delete it when you are done,
 and remember that browser history, caches, extensions and screen sharing can
 see what it shows.
-Use a regular file with one link, no parent traversal and no linked directories.
+Use a regular file with one link and no parent traversal. On Linux and macOS, a linked
+folder in the path is followed only when you or root own it, so `/tmp` works on macOS;
+on Windows, the path must not pass through a linked folder.
 Only use --force to replace a previous Diarist export (JSON, Markdown or HTML). The replacement check
 reads up to 64 MiB. Do not edit the destination concurrently. After a forced
 stop, a private .diarist-export-* directory next to the file may hold plaintext.

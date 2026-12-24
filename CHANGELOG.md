@@ -38,6 +38,13 @@ envelope and every existing command are unchanged.
 - The website was redesigned with motion that respects reduced-motion
   settings.
 
+### Fixed
+
+- On macOS, `export`, `import` and `agent-setup` failed with "a path
+  component is not a directory" for files under `/tmp` or `/var`, which are
+  links there. Like `restore` and `backup`, they now follow links that you
+  or root own and still refuse links owned by another account.
+
 ### Contributors
 
 - @AbdelrahmanMostafa-Eng requested the 2.2.0 release: standalone executables,
