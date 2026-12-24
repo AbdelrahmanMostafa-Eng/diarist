@@ -15,7 +15,7 @@ All notable changes to Diarist are documented here.
 
 - @Copilot tightened GitHub Actions permissions for the security scans and
   contributor avatar updates, locked CI dependencies and fixed flagged
-  property-test character checks.
+  property-test character checks. [PR #114](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/114)
 - @AbdelrahmanMostafa-Eng requested the update to `diarist-agents.vercel.app`
   for canonical links, social previews and the sitemap.
 - @Eric-Kambire made the website version sync check tolerate CRLF checkouts
