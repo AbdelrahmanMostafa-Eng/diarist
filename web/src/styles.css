@@ -871,13 +871,8 @@ pre.json .ln {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .record-legend li::after { transition: opacity 120ms ease-out; }
-  .dg-marker { transition: fill 120ms ease-out; }
-  .dg-crash { transition: stroke-width 120ms ease-out; }
-
   .site-nav a {
     position: relative;
-    transition: translate 100ms ease-out;
   }
 
   .site-nav a::after {
@@ -889,7 +884,6 @@ pre.json .ln {
     background: currentColor;
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
   .site-nav a:hover::after,
@@ -916,20 +910,6 @@ pre.json .ln {
     width: 100%;
     height: 1px;
     background: var(--rule-strong);
-    transform: scaleX(0);
-    transform-origin: left;
-    animation: target-heading-rule 180ms ease-out forwards;
-  }
-
-  @keyframes target-heading-rule {
-    to {
-      transform: scaleX(1);
-    }
-  }
-
-  .record [data-f],
-  .record-legend [data-f] {
-    transition: background-color 120ms linear;
   }
 }
 
@@ -1808,14 +1788,20 @@ pre.session-body {
   font-weight: 400;
 }
 
-.session-out,
-.session-note {
+.session-out {
   color: var(--ink-2);
 }
 
-.session-note {
-  margin-top: 10px;
+/* Standard error, as the terminal shows it: a warning from the CLI. */
+.session-err {
+  color: var(--ink);
   font-style: italic;
+}
+
+/* A little air above each new prompt, as in a real scrollback. */
+.session-out + .session-in,
+.session-err + .session-in {
+  margin-top: 12px;
 }
 
 
@@ -1919,77 +1905,33 @@ pre.code:has(> .copy) {
 }
 
 /* Motion ----------------------------------------------------------------
-   Motion answers the reader: hover, press, copy, choosing a system. Nothing
-   waits to appear. Sections settle a few pixels as they scroll in, fully
-   visible throughout, and only where scroll timelines exist. Everything here
-   is off under reduced motion. */
+   Hover and focus feedback is instant: nothing eases in, so nothing lags
+   behind the pointer. The only movement is a short confirmation after an
+   action (the install switch's highlight and the copy check), both under
+   150 ms. Nothing moves on load or on scroll, and everything here is off
+   under reduced motion. */
 
 @media (prefers-reduced-motion: no-preference) {
-  a {
-    transition: text-underline-offset 140ms ease-out;
-  }
-
-  a:hover {
-    text-underline-offset: 0.26em;
-  }
-
-  .site-nav a {
-    transition:
-      background-color 140ms ease-out,
-      border-color 140ms ease-out,
-      color 140ms ease-out;
+  .install-track::before {
+    transition: translate 140ms ease-out;
   }
 
   .install-switch label {
-    transition:
-      color 200ms ease-out,
-      scale 120ms ease-out;
-  }
-
-  .install-switch label:active,
-  .copy:active {
-    scale: 0.96;
-  }
-
-  .install-track::before {
-    transition: translate 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  .feature::before {
-    transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  .copy {
-    transition:
-      color 140ms ease-out,
-      border-color 140ms ease-out,
-      scale 120ms ease-out;
+    transition: color 140ms ease-out;
   }
 
   .copy svg {
     transition:
-      opacity 160ms ease-out,
-      scale 260ms cubic-bezier(0.3, 1.4, 0.5, 1);
+      opacity 100ms ease-out,
+      scale 140ms ease-out;
   }
 
   .copy::after {
     transition:
-      opacity 160ms ease-out,
-      translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  @supports (animation-timeline: view()) {
-    .section:not(.masthead) {
-      animation: settle linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
+      opacity 100ms ease-out,
+      translate 140ms ease-out;
   }
 }
-
-@keyframes settle {
-  from { translate: 0 18px; }
-  to { translate: none; }
 }
 
 @media (forced-colors: active) {
