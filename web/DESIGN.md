@@ -135,31 +135,53 @@ The markup is written by `scripts/code.mjs`, tested on its own by
 
 ## Motion
 
-Nothing waits and nothing lags. Each page is final on its first paint:
-nothing fades in, nothing moves on scroll and nothing animates between pages.
-Hover and focus feedback is instant, with no easing, so it never trails the
-pointer. All motion sits inside `prefers-reduced-motion: no-preference`;
-with reduced motion nothing moves, which tests/smoke.mjs checks.
+Motion answers the reader and never makes them wait. Every transition starts
+on the same frame as the pointer, with no delay, and eases out within 200 ms,
+so feedback never trails the pointer. Each page is final on its first paint:
+nothing fades in and nothing animates between pages. All motion sits inside
+`prefers-reduced-motion: no-preference`; with reduced motion nothing moves,
+which tests/smoke.mjs checks.
 
-- **Hover.** Navigation links draw their underline, feature notes draw an
-  ink rule across the top, and record fields and diagram markers light up,
-  all at once.
-- **Install switch.** One ink thumb slides under the chosen system in 140 ms,
+- **Hover.** Links lift their underline, navigation links draw theirs in
+  160 ms, feature notes draw an ink rule across the top in 180 ms, and record
+  fields and diagram markers light up in about 100 ms.
+- **Press.** The install labels and copy buttons dip to 96 % while pressed.
+- **Install switch.** One ink thumb slides under the chosen system in 200 ms,
   and the label colors change in step with it. Without `:has()` the chosen
   label is filled instead and every command shows.
-- **Copy buttons.** Every code block has one. After a click the icon turns
-  into a check and a "Copied" label appears for 1.6 s, each in under 150 ms;
-  a screen reader hears the same through a status message. The buttons are
-  the site's only script (`src/copy.js`, same origin, allowed by
-  `script-src 'self'`); without it they stay hidden and the text can still be
-  selected. Their space is reserved from the first paint.
-- **Not used.** No entrance or scroll animations, no page cross-fades, no
-  progress bar, no blinking caret, no glows or floating cards.
+- **Copy buttons.** Every code block has one. After a click the icon springs
+  into a check and a "Copied" label rises in for 1.6 s; a screen reader hears
+  the same through a status message. The buttons are the site's only script
+  (`src/copy.js`, same origin, allowed by `script-src 'self'`); without it
+  they stay hidden and the text can still be selected. Their space is
+  reserved from the first paint.
+- **Scroll.** Sections settle 14 px as they enter, fully visible throughout,
+  driven by the scroll position rather than a timer, and only where scroll
+  timelines exist.
+- **Terminal.** Enter types the next command out at about 120 characters a
+  second and its output follows 120 ms later; a second key finishes it at
+  once.
+- **Not used.** No entrance animations, no page cross-fades, no progress bar,
+  no blinking caret, no glows or floating cards.
 
 The terminal on the home page is a real session, captured by
 `scripts/capture_session.py` into `content/session.json` and checked against
 a fresh capture in CI: each command as typed, then exactly what it printed,
-warnings included. Nothing in it is written or shortened by hand.
+warnings included. Nothing in it is written or shortened by hand. The window
+is as tall as a terminal and the session scrolls under its title bar; it can
+be focused, so the keyboard scrolls it too.
+
+With `src/terminal.js` the window becomes a replay of that session. It
+starts at an empty prompt that suggests the next command; Enter types it out
+and runs it, or the reader types it, quoted any way a shell accepts, and
+each command prints exactly the captured lines, read from the transcript in
+the page. Tab or the right arrow completes, the arrows walk the history,
+Ctrl+C abandons a line, Ctrl+L and `clear` clear the screen and `help` lists
+the commands. Anything else runs nothing and says so as a shell comment:
+Diarist never runs in the browser and the replay never invents output. The
+window keeps its height, so nothing on the page moves; it follows the newest
+line and is a keyboard stop once it scrolls. Under reduced motion commands
+run without being typed out. Without the script the whole transcript shows.
 
 Inspecting a record field highlights its bytes and shows
 its position and length along the lower edge of its legend cell. Each cell

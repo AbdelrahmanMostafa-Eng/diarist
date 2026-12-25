@@ -30,7 +30,7 @@ STEPS: list[list[str]] = [
     ["init", ".", "--name", "Checkout Service"],
     [
         "record",
-        "Use SQLite for the local memory store: one file to back up, no server to run.",
+        "Use SQLite for memory: one file, no server.",
         "--kind",
         "decision",
         "--tag",
