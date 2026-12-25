@@ -8,6 +8,46 @@ access.
 
 ## Install
 
+### Without Python (standalone executable)
+
+From 2.2.0, every [GitHub release](https://github.com/AbdelrahmanMostafa-Eng/diarist/releases)
+carries a single executable for each system, with Python and every
+dependency built in. One command downloads it, checks it against the
+release's `SHA256SUMS` and installs it.
+
+Linux and macOS (into `~/.local/bin`):
+
+```sh
+curl -fsSL https://diarist-agents.vercel.app/install.sh | sh
+```
+
+Windows PowerShell (into `%LOCALAPPDATA%\Programs\diarist`, added to your user PATH):
+
+```powershell
+irm https://diarist-agents.vercel.app/install.ps1 | iex
+```
+
+Set `DIARIST_VERSION=2.2.0` to pin a release or `DIARIST_INSTALL_DIR` to choose
+the folder. The scripts are short: read [install.sh](https://github.com/AbdelrahmanMostafa-Eng/diarist/blob/main/install.sh)
+and [install.ps1](https://github.com/AbdelrahmanMostafa-Eng/diarist/blob/main/install.ps1)
+before piping them to a shell. A mismatched checksum installs nothing.
+
+| System | Release file |
+| --- | --- |
+| Linux x86-64 (glibc 2.35 or newer) | `diarist-linux-x86_64.tar.gz` |
+| Linux ARM64 (glibc 2.35 or newer) | `diarist-linux-aarch64.tar.gz` |
+| macOS Apple silicon | `diarist-macos-arm64.tar.gz` |
+| macOS Intel | `diarist-macos-x86_64.tar.gz` |
+| Windows x64 and ARM64 | `diarist-windows-amd64.zip` |
+
+To install by hand, download the file for your system and `SHA256SUMS`, check
+the hash, unpack it and put `diarist` (`diarist.exe`) on your PATH. The
+executables are not code-signed: a browser download may trigger macOS
+Gatekeeper or Windows SmartScreen, which the install scripts avoid. Use pipx
+where your organization requires signed or allowlisted interpreters.
+
+### With Python
+
 Diarist supports Python 3.10 or newer on Linux, macOS, and Windows. Install the CLI with [pipx](https://pipx.pypa.io/):
 
 ```sh
@@ -126,6 +166,27 @@ diarist fetch . --tag architecture --offset 20 --limit 20
 
 `fetch` prints one JSON document: the project and the matching memories,
 newest first. The format is described in the [JSON schema](memory-schema.md).
+
+## Read them in a browser
+
+```bash
+diarist export ~/Desktop/memories.html --format html
+```
+
+This writes one offline page with search and filters that anyone on the team
+can open, no terminal needed. It contains decrypted memories, so keep it out
+of the project and delete it afterwards. See [the viewer](transfer.md#read-memories-in-a-browser).
+
+## Give every new agent session the memories
+
+```bash
+diarist recall
+```
+
+`recall` prints the newest normal-sensitivity memories, with trust guidance,
+ready to paste into or be read by any agent. Claude Code can load them at
+every session start through a one-line hook: see
+[automatic recall](agents.md#automatic-recall).
 
 ## Check and back up
 

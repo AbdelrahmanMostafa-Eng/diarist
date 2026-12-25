@@ -140,4 +140,4 @@ def test_legacy_environment_and_alias(
         cli.deprecated_main()
     assert exited.value.code == 0
     captured = capsys.readouterr()
-    assert captured.out.strip() == "diarist 2.1.0" and "deprecated" in captured.err
+    assert captured.out.strip() == "diarist 2.2.0" and "deprecated" in captured.err

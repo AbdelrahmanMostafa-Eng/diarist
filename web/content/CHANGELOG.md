@@ -2,7 +2,48 @@
 
 All notable changes to Diarist are documented here.
 
-## Unreleased
+## [2.2.0] - 2026-12-24
+
+Diarist for everyone: no Python required, memories you can read in a
+browser, and automatic recall in Claude Code. The storage format, the fetch
+envelope and every existing command are unchanged.
+
+### Added
+
+- Standalone executables for Linux (x86-64, ARM64), macOS (Apple silicon,
+  Intel) and Windows, with Python and every dependency built in. Each GitHub
+  release carries them with a `SHA256SUMS` file, built and smoke-tested on
+  every system by the new `Release executables` workflow.
+- One-line installers, `install.sh` and `install.ps1`, also served from the
+  website. They verify the download against `SHA256SUMS`, refuse a mismatch
+  without changing anything and never edit shell profiles.
+- `diarist export FILE --format html`: one offline page with search and kind,
+  tag and sensitivity filters. Every field is escaped and shown as text, and
+  a hash-pinned Content-Security-Policy blocks every other script, style,
+  image, font, frame, form and connection. It works without JavaScript.
+- `diarist recall`: the newest memories at or below a sensitivity ceiling,
+  with trust guidance, as context for a new agent session. With
+  `--hook claude-code` it prints the JSON a Claude Code `SessionStart` hook
+  returns. A project without a vault prints nothing and succeeds.
+- CI builds the executables on five platforms, runs each end to end and
+  installs it with the matching one-line installer.
+
+### Changed
+
+- The README and quick start lead with installation for people without
+  Python, and the README lists every command.
+  [Issue #95](https://github.com/AbdelrahmanMostafa-Eng/diarist/issues/95)
+- The source hygiene test also covers shell, PowerShell, CommonJS and text
+  files.
+- The website was redesigned with motion that respects reduced-motion
+  settings.
+
+### Fixed
+
+- On macOS, `export`, `import` and `agent-setup` failed with "a path
+  component is not a directory" for files under `/tmp` or `/var`, which are
+  links there. Like `restore` and `backup`, they now follow links that you
+  or root own and still refuse links owned by another account.
 
 ### Security
 
@@ -11,6 +52,8 @@ All notable changes to Diarist are documented here.
 
 ### Contributors
 
+- @AbdelrahmanMostafa-Eng requested the 2.2.0 release: standalone executables,
+  the browser viewer, automatic recall and the website redesign.
 - @Copilot tightened GitHub Actions permissions for the security scans and
   contributor avatar updates. [PR #113](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/113)
 - @AbdelrahmanMostafa-Eng requested the update to `diarist-agents.vercel.app`

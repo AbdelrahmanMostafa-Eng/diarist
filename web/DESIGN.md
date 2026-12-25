@@ -120,9 +120,11 @@ The markup is written by `scripts/code.mjs`, tested on its own by
 
 ## Pages
 
-- **Home**: masthead (name, one-sentence definition, the record peek, install
-  command, three facts with their limits); the record; paths through the vault
-  (diagram); protects / does not protect, as two columns of equal weight; start.
+- **Home**: masthead (name, one-sentence definition, the record peek, an
+  install switch with one command per system, three facts with their limits);
+  six features in a grid of cards; a terminal transcript of real output (record,
+  recall, export); the record; paths through the vault (diagram); protects /
+  does not protect, as two columns of equal weight; start.
 - **Docs**: left index (quick start, CLI reference, JSON schema, backup, recovery,
   troubleshooting); long-form pages generated from `docs/*.md`; the CLI reference
   generated from the argument parser.
@@ -133,7 +135,28 @@ The markup is written by `scripts/code.mjs`, tested on its own by
 
 ## Motion
 
-The page rests still. Inspecting a record field highlights its bytes and shows
+Motion explains arrival, never decorates a resting page, and is entirely CSS
+(the CSP allows no scripts). All of it sits inside
+`prefers-reduced-motion: no-preference`; with reduced motion nothing moves,
+which tests/smoke.mjs checks.
+
+- **Arrival.** The masthead's lede, record peek, install switch and facts
+  settle 14 px upward in a 240 ms stagger. They stay fully opaque, so the
+  largest paint and every contrast ratio are unaffected. A soft highlighter
+  stroke, a 10% ink wash, draws under the headline once: the seal.
+- **Scroll.** Where `animation-timeline: view()` is supported, sections and
+  feature cards unclip upward as they enter, and transcript lines appear one
+  by one. Text slides and unclips; it never fades through low contrast.
+  Browsers without scroll timelines show the finished page.
+- **Between pages.** Same-origin navigations cross-fade with a 260 ms view
+  transition.
+- **Feedback.** Cards lift 3 px with a soft shadow and a corner wash; icons
+  tilt; underlines thicken and drop; install choices fill with ink. A 3 px
+  ink bar at the top of the window tracks reading progress.
+- **Durations** stay between 120 and 1100 ms, eased with
+  `cubic-bezier(0.2, 0.7, 0.2, 1)`; only the terminal caret repeats.
+
+The page then rests still. Inspecting a record field highlights its bytes and shows
 its position and length along the lower edge of its legend cell. Each cell
 represents the full captured row. In the vault diagrams, pointing at a letter
 or its note emphasizes the corresponding interruption line. Activating a

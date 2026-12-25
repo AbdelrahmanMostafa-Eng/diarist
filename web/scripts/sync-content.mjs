@@ -1,7 +1,7 @@
 // @ts-check
 /**
- * Copy the repository's documentation into web/content so the site is built
- * from the same files as the repository (and so a Vercel build rooted at web/
+ * Copy the repository's documentation and one-line installers into
+ * web/content so the site is built and served from the same files as the repository (and so a Vercel build rooted at web/
  * needs nothing outside it).
  *
  * Generated version.json always uses LF newlines to match the Git index.
@@ -36,6 +36,10 @@ export function sources(repo = REPO) {
     }
   }
   files.set("CHANGELOG.md", readFileSync(join(repo, "CHANGELOG.md"), "utf8"));
+  // The one-line installers are served from the site root (/install.sh, /install.ps1).
+  for (const name of ["install.sh", "install.ps1"]) {
+    if (existsSync(join(repo, name))) files.set(name, readFileSync(join(repo, name), "utf8"));
+  }
   const init = readFileSync(join(repo, "src", "diarist", "__init__.py"), "utf8");
   const match = init.match(/__version__ = "([^"]+)"/);
   if (!match) throw new Error("version not found in src/diarist/__init__.py");
