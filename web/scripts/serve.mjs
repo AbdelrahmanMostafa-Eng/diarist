@@ -28,6 +28,8 @@ const TYPES = {
   ".png": "image/png",
   ".xml": "application/xml",
   ".txt": "text/plain; charset=utf-8",
+  ".sh": "text/plain; charset=utf-8",
+  ".ps1": "text/plain; charset=utf-8",
 };
 
 const COMPRESSED = new Set([".html", ".css", ".svg", ".xml", ".txt"]);

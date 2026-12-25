@@ -393,6 +393,10 @@ def external_file(path: Path) -> Iterator[ExternalFile]:
     if ".." in path.parts or not path.name or path.name.endswith((".", " ")):
         raise ValidationError("Choose a file without ambiguous path components")
     path = path.absolute()
+    if not IS_WINDOWS:  # pragma: posix-only
+        from .validation import resolve_file_parents  # validation imports this module
+
+        path = resolve_file_parents(path)
     if any(
         ":" in part
         or part.endswith((".", " "))

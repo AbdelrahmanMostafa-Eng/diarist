@@ -1,7 +1,7 @@
 # Diarist over MCP
 
 Use a trusted client that supports MCP 2026-07-28.
-The adapter is a separate source install. It requires Diarist 2.1.0.
+The adapter is a separate source install. It requires Diarist 2.2.0.
 Install both distributions from the same checkout in a clean environment.
 The 2.0.0 core lacks the public Vault API.
 

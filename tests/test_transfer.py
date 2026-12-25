@@ -1,6 +1,7 @@
 """Read, export and import boundaries."""
 
 import json
+import os
 import tempfile
 from pathlib import Path
 
@@ -8,7 +9,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from diarist import ValidationError, Vault, fs, transfer
+from diarist import ValidationError, Vault, fs, transfer, validation
 from diarist.models import MEMORY_KINDS, SENSITIVITY_LEVELS
 from tests.conftest import make_memory
 from tests.helpers import copy_fixture, run_cli, tree_digest
@@ -154,6 +155,30 @@ def test_old_target_and_backup_failure(project, tmp_path, monkeypatch):
     with pytest.raises(OSError):
         transfer.import_file(project, path)
     assert not Vault.open(project).fetch().memories
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX symlink ownership")
+def test_files_go_through_your_own_and_system_links(project, tmp_path, monkeypatch):
+    """/tmp and /var are root-owned links on macOS, as restore already allows.
+
+    A link owned by another account could redirect the decrypted file, so it is
+    still refused, and the file itself must still not be a link.
+    """
+    real = tmp_path / "real"
+    real.mkdir()
+    alias = tmp_path / "alias"
+    alias.symlink_to(real, target_is_directory=True)
+    Vault.open(project).record("Use SQLite", kind="decision")
+    assert transfer.export_file(project, alias / "memories.json", force=False) == 1
+    assert (real / "memories.json").is_file()
+    assert transfer.import_file(project, alias / "memories.json") == {"added": 0, "skipped": 1}
+    (real / "link.json").symlink_to(real / "memories.json")
+    with pytest.raises(ValidationError):
+        transfer.import_file(project, alias / "link.json")
+    monkeypatch.setattr(validation, "trusted_link", lambda path: False)
+    with pytest.raises(ValidationError, match="owned by another user"):
+        transfer.export_file(project, alias / "other.json", force=False)
+    assert not (real / "other.json").exists()
 
 
 @pytest.mark.parametrize("command", ["export", "import"])

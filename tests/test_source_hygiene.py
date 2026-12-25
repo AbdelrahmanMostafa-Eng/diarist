@@ -10,7 +10,23 @@ import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SUFFIXES = {".py", ".md", ".toml", ".yml", ".yaml", ".json", ".mjs", ".js", ".css", ".html", ".svg"}
+SUFFIXES = {
+    ".py",
+    ".md",
+    ".toml",
+    ".yml",
+    ".yaml",
+    ".json",
+    ".mjs",
+    ".js",
+    ".cjs",
+    ".css",
+    ".html",
+    ".svg",
+    ".sh",
+    ".ps1",
+    ".txt",
+}
 SKIP = {".git", "node_modules", "fixtures", "__pycache__", ".hypothesis", "dist", ".venv"}
 
 

@@ -180,6 +180,66 @@ jobs:
           print(f"{sdist}: {len(names)} entries")
           PY
 
+  binaries:
+    name: Standalone executable (${{ matrix.os }})
+    needs: test
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest supported Ubuntu keeps the Linux build compatible with older glibc.
+        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-latest, macos-26-intel, windows-latest]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Build the executable and run it end to end
+        run: |
+          python -m pip install . pyinstaller==6.22.3
+          python scripts/build_binary.py
+
+      - name: Install it with the one-line installer (Linux and macOS)
+        if: runner.os != 'Windows'
+        run: |
+          (cd dist/bin && cat ./*.sha256 > SHA256SUMS)
+          DIARIST_DOWNLOAD_BASE="file://$PWD/dist/bin" DIARIST_INSTALL_DIR="$RUNNER_TEMP/bin" sh install.sh
+          "$RUNNER_TEMP/bin/diarist" --version
+
+      - name: Install it with the one-line installer (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Get-Content dist/bin/*.sha256 | Set-Content dist/bin/SHA256SUMS
+          $server = Start-Process python -ArgumentList '-m','http.server','8765','--bind','127.0.0.1','--directory','dist/bin' -PassThru -WindowStyle Hidden
+          try {
+            Start-Sleep -Seconds 3
+            $env:DIARIST_DOWNLOAD_BASE = 'http://127.0.0.1:8765'
+            $env:DIARIST_INSTALL_DIR = Join-Path $env:RUNNER_TEMP 'bin'
+            $env:DIARIST_NO_PATH = '1'
+            ./install.ps1
+            & (Join-Path $env:DIARIST_INSTALL_DIR 'diarist.exe') --version
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          } finally {
+            Stop-Process -Id $server.Id
+          }
+
+      - name: Keep the executable for inspection
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: diarist-executable-${{ matrix.os }}
+          path: |
+            dist/bin/diarist-*.tar.gz
+            dist/bin/diarist-*.zip
+          retention-days: 7
+
   npm-launcher:
     name: Packed npm launcher (${{ matrix.os }})
     runs-on: ${{ matrix.os }}

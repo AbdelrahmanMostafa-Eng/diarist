@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "diarist-mcp"
-version = "2.1.0"
+version = "2.2.0"
 description = "Project-scoped Diarist tools over MCP stdio"
 requires-python = ">=3.10"
 license = "MIT"
-dependencies = ["diarist==2.1.0", "mcp==2.3.0"]
+dependencies = ["diarist==2.2.0", "mcp==2.3.0"]
 
 [project.scripts]
 diarist-mcp = "diarist_mcp:main"

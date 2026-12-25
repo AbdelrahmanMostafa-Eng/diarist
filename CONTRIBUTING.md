@@ -132,3 +132,14 @@ The version is defined once, in `src/diarist/__init__.py`. Update it and
 `python -m build`, and smoke-test the wheel with `python -I
 scripts/smoke_test.py` from a fresh virtual environment. Tags, GitHub releases
 and any package-index upload are done by the maintainer.
+
+The version also appears in `npm/package.json`, `web/package.json` (and its
+lock file) and `packages/diarist-mcp/pyproject.toml`, which pins the matching
+core version. To check a standalone executable locally, install Diarist and
+PyInstaller in a virtual environment and run `python scripts/build_binary.py`;
+it builds `dist/bin/diarist`, runs it end to end and writes the release archive
+and its `.sha256`. Publishing a GitHub release starts two workflows: `Publish
+to PyPI` and `Release executables`, which builds the executables on every
+system and attaches them with `SHA256SUMS`. The one-line installers download
+from the latest release, so publish it as soon as `main` carries the new
+version.
