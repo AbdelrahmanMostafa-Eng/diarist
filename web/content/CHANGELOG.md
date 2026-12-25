@@ -12,15 +12,19 @@ All notable changes to Diarist are documented here.
 
 ### Changed
 
-- The website's motion now only answers the reader: hover and press
-  feedback, an install switch whose highlight slides to the chosen system,
-  and sections that settle into place as they scroll in. Nothing waits to
-  appear on load, and the progress bar and blinking caret are gone.
+- The website's motion now only answers the reader. Hover feedback is
+  instant, the install switch's highlight slides to the chosen system in
+  140 ms, and nothing moves on load or on scroll. The progress bar and
+  blinking caret are gone.
+- The terminal session on the website's home page is now captured from the
+  real CLI, like the record view, and checked in CI. Every line is what
+  Diarist printed; nothing is shortened by hand.
 
 ### Contributors
 
 - @AbdelrahmanMostafa-Eng asked for simpler, quicker website effects with
-  premium touches and copy buttons.
+  premium touches, copy buttons, instant hover feedback and a real terminal
+  session.
 
 ## [2.2.0] - 2026-12-24
 

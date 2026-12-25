@@ -135,28 +135,31 @@ The markup is written by `scripts/code.mjs`, tested on its own by
 
 ## Motion
 
-Motion answers the reader and never makes them wait. Each page is final on its
-first paint: nothing fades in, nothing is hidden until it scrolls into view,
-and nothing animates between pages. All of it sits inside
-`prefers-reduced-motion: no-preference`; with reduced motion nothing moves,
-which tests/smoke.mjs checks.
+Nothing waits and nothing lags. Each page is final on its first paint:
+nothing fades in, nothing moves on scroll and nothing animates between pages.
+Hover and focus feedback is instant, with no easing, so it never trails the
+pointer. All motion sits inside `prefers-reduced-motion: no-preference`;
+with reduced motion nothing moves, which tests/smoke.mjs checks.
 
-- **Feedback.** Link underlines drop slightly on hover; navigation links
-  change color in 140 ms. Pressing a choice or a copy button scales it to 96%.
-- **Install switch.** One ink thumb slides under the chosen system in 280 ms.
-  Without `:has()` the chosen label is filled instead and every command shows.
-- **Feature notes.** On hover an ink rule draws across the top of the note.
-- **Copy buttons.** Every code block has one. The icon turns into a check and
-  a small "Copied" label slides in for 1.6 s; a screen reader hears the same
-  through a status message. The buttons are the site's only script
-  (`src/copy.js`, same origin, allowed by `script-src 'self'`); without it they
-  stay hidden and the text can still be selected. The space is reserved from
-  the first paint, so revealing them moves nothing.
-- **Scroll.** Where scroll-driven animations exist, each section after the
-  first settles 18 px into place as it enters. It is fully visible throughout
-  and tied to the scroll position, so it never lags behind the reader.
-- **Not used.** No entrance animations on load, no page cross-fades, no
+- **Hover.** Navigation links draw their underline, feature notes draw an
+  ink rule across the top, and record fields and diagram markers light up,
+  all at once.
+- **Install switch.** One ink thumb slides under the chosen system in 140 ms,
+  and the label colors change in step with it. Without `:has()` the chosen
+  label is filled instead and every command shows.
+- **Copy buttons.** Every code block has one. After a click the icon turns
+  into a check and a "Copied" label appears for 1.6 s, each in under 150 ms;
+  a screen reader hears the same through a status message. The buttons are
+  the site's only script (`src/copy.js`, same origin, allowed by
+  `script-src 'self'`); without it they stay hidden and the text can still be
+  selected. Their space is reserved from the first paint.
+- **Not used.** No entrance or scroll animations, no page cross-fades, no
   progress bar, no blinking caret, no glows or floating cards.
+
+The terminal on the home page is a real session, captured by
+`scripts/capture_session.py` into `content/session.json` and checked against
+a fresh capture in CI: each command as typed, then exactly what it printed,
+warnings included. Nothing in it is written or shortened by hand.
 
 Inspecting a record field highlights its bytes and shows
 its position and length along the lower edge of its legend cell. Each cell
