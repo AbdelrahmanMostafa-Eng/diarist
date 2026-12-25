@@ -9,22 +9,28 @@ All notable changes to Diarist are documented here.
 - Every code block on the website has a copy button. It copies the exact
   command and confirms with a check mark and a short "Copied" label that
   screen readers also announce.
+- The terminal on the website's home page is interactive: a replay of the
+  real captured session. Press Enter to run the next command or type it, with
+  Tab completion, history, `clear` and `help`; each command prints exactly
+  what Diarist printed when it was recorded. Nothing runs in the browser, and
+  without JavaScript the full transcript shows.
 
 ### Changed
 
-- The website's motion now only answers the reader. Hover feedback is
-  instant, the install switch's highlight slides to the chosen system in
-  140 ms, and nothing moves on load or on scroll. The progress bar and
-  blinking caret are gone.
+- The website's motion now only answers the reader. Every hover, press and
+  copy responds on the same frame as the pointer and settles within 200 ms,
+  sections settle a few pixels as they scroll into view, and nothing waits
+  to appear on load. The progress bar and blinking caret are gone.
 - The terminal session on the website's home page is now captured from the
   real CLI, like the record view, and checked in CI. Every line is what
-  Diarist printed; nothing is shortened by hand.
+  Diarist printed; nothing is shortened by hand. It sits in a window the
+  height of a terminal that scrolls under its title bar.
 
 ### Contributors
 
 - @AbdelrahmanMostafa-Eng asked for simpler, quicker website effects with
-  premium touches, copy buttons, instant hover feedback and a real terminal
-  session.
+  premium touches, copy buttons, quick hover feedback and a real,
+  interactive terminal session in a compact window.
 
 ## [2.2.0] - 2026-12-24
 

@@ -871,8 +871,13 @@ pre.json .ln {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .record-legend li::after { transition: opacity 120ms ease-out; }
+  .dg-marker { transition: fill 120ms ease-out; }
+  .dg-crash { transition: stroke-width 120ms ease-out; }
+
   .site-nav a {
     position: relative;
+    transition: translate 80ms ease-out;
   }
 
   .site-nav a::after {
@@ -884,6 +889,7 @@ pre.json .ln {
     background: currentColor;
     transform: scaleX(0);
     transform-origin: left;
+    transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   .site-nav a:hover::after,
@@ -910,6 +916,19 @@ pre.json .ln {
     width: 100%;
     height: 1px;
     background: var(--rule-strong);
+    transform-origin: left;
+    animation: target-heading-rule 180ms ease-out;
+  }
+
+  @keyframes target-heading-rule {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  .record [data-f],
+  .record-legend [data-f] {
+    transition: background-color 100ms linear;
   }
 }
 
@@ -1752,15 +1771,24 @@ pre.json .ln {
 
 /* Session transcript ---------------------------------------------------- */
 
+/* As tall as a terminal window; the session scrolls under the title bar.
+   The height is fixed, so the replay (src/terminal.js) moves nothing. */
 .session {
+  height: 24rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-strong) transparent;
   border: 1px solid var(--rule-strong);
   border-radius: 8px;
-  overflow: hidden;
   background: var(--panel);
   box-shadow: 0 1px 1px var(--scroll-shade), 0 22px 44px -32px var(--scroll-shade);
 }
 
 .session-bar {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
   padding: 8px 18px;
   border-bottom: 1px solid var(--rule);
   font-family: var(--mono);
@@ -1770,11 +1798,24 @@ pre.json .ln {
 
 pre.session-body {
   margin: 0;
-  padding: 16px 18px 20px;
+  padding: 14px 18px 32px;
   border: 0;
   background: transparent;
   font-size: 13.5px;
-  line-height: 1.7;
+  line-height: 1.55;
+}
+
+/* A fade along the lower edge says the session goes on. It rests on the
+   bottom padding, so the last line is clear once scrolled to the end. */
+.session::after {
+  content: "";
+  position: sticky;
+  bottom: 0;
+  display: block;
+  height: 28px;
+  margin-top: -28px;
+  background: linear-gradient(to bottom, transparent, var(--panel));
+  pointer-events: none;
 }
 
 /* The prompt is drawn, not text, so a copied command has no "$ ". */
@@ -1800,8 +1841,55 @@ pre.session-body {
 
 /* A little air above each new prompt, as in a real scrollback. */
 .session-out + .session-in,
-.session-err + .session-in {
-  margin-top: 12px;
+.session-err + .session-in,
+.session-note + .session-in {
+  margin-top: 10px;
+}
+
+/* The replay: comments from the terminal itself, and a live prompt. */
+.session-note {
+  color: var(--ink-2);
+  font-style: italic;
+}
+
+.session[data-live] pre.session-body {
+  padding-bottom: 4px;
+}
+
+.session[data-live]::after {
+  display: none;
+}
+
+.session-prompt {
+  display: flex;
+  padding: 0 18px 16px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.session-prompt::before {
+  content: "$\00a0";
+  color: var(--ink-2);
+}
+
+.session-prompt input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  caret-color: var(--ink);
+}
+
+.session-prompt input::placeholder {
+  color: var(--ink-2);
+  font-weight: 400;
+  opacity: 1;
 }
 
 
@@ -1905,33 +1993,79 @@ pre.code:has(> .copy) {
 }
 
 /* Motion ----------------------------------------------------------------
-   Hover and focus feedback is instant: nothing eases in, so nothing lags
-   behind the pointer. The only movement is a short confirmation after an
-   action (the install switch's highlight and the copy check), both under
-   150 ms. Nothing moves on load or on scroll, and everything here is off
-   under reduced motion. */
+   Motion answers the reader: hover, press, copy, choosing a system. Every
+   transition starts on the same frame as the pointer, with no delay, and
+   eases out within 200 ms, so nothing trails behind it. Sections settle a
+   few pixels as they scroll in, fully visible throughout, and only where
+   scroll timelines exist. Everything here is off under reduced motion. */
 
 @media (prefers-reduced-motion: no-preference) {
-  .install-track::before {
-    transition: translate 140ms ease-out;
+  a {
+    transition: text-underline-offset 120ms ease-out;
+  }
+
+  a:hover {
+    text-underline-offset: 0.26em;
+  }
+
+  .site-nav a {
+    transition:
+      translate 80ms ease-out,
+      background-color 120ms ease-out,
+      border-color 120ms ease-out,
+      color 120ms ease-out;
   }
 
   .install-switch label {
-    transition: color 140ms ease-out;
+    transition:
+      color 160ms ease-out,
+      scale 100ms ease-out;
+  }
+
+  .install-switch label:active,
+  .copy:active {
+    scale: 0.96;
+  }
+
+  .install-track::before {
+    transition: translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .feature::before {
+    transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .copy {
+    transition:
+      color 120ms ease-out,
+      border-color 120ms ease-out,
+      scale 100ms ease-out;
   }
 
   .copy svg {
     transition:
-      opacity 100ms ease-out,
-      scale 140ms ease-out;
+      opacity 120ms ease-out,
+      scale 200ms cubic-bezier(0.3, 1.4, 0.5, 1);
   }
 
   .copy::after {
     transition:
-      opacity 100ms ease-out,
-      translate 140ms ease-out;
+      opacity 120ms ease-out,
+      translate 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @supports (animation-timeline: view()) {
+    .section:not(.masthead) {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
   }
 }
+
+@keyframes settle {
+  from { translate: 0 14px; }
+  to { translate: none; }
 }
 
 @media (forced-colors: active) {

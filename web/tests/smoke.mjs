@@ -6,7 +6,7 @@
  *
  * For every page, in light and dark themes at 360 and 1440 px: HTTP status,
  * security headers, no console errors or CSP violations, no horizontal page
- * scroll, one same-origin copy script and nothing else, and axe-core with the WCAG 2.0/2.1/2.2 A and AA rules.
+ * scroll, same-origin module scripts only (copy buttons, and the terminal replay on the home page), and axe-core with the WCAG 2.0/2.1/2.2 A and AA rules.
  * Every page also has a unique title, a plain-text description of a useful
  * length, and complete link-preview metadata. With reduced motion nothing
  * moves. On the home page, selecting the JSON panel gives exactly the captured
@@ -27,6 +27,8 @@ import { chromium } from "playwright";
 const WEB = dirname(dirname(fileURLToPath(import.meta.url)));
 const PAGES = ["/", "/docs", "/docs/quickstart", "/docs/cli", "/docs/schema", "/docs/mcp", "/docs/completions", "/docs/doctor", "/docs/agents", "/docs/safety", "/docs/transfer", "/docs/api", "/docs/backup", "/docs/recovery", "/docs/troubleshooting", "/security", "/changelog"];
 const FETCH_OUTPUT = JSON.parse(readFileSync(join(WEB, "content", "record.json"), "utf8")).fetch_output.trimEnd();
+/** @type {{ steps: Array<{ command: string, stderr: string[], stdout: string[] }> }} */
+const SESSION = JSON.parse(readFileSync(join(WEB, "content", "session.json"), "utf8"));
 const REQUIRED_HEADERS = ["content-security-policy", "strict-transport-security", "x-content-type-options", "referrer-policy", "permissions-policy", "x-frame-options"];
 // Text must arrive compressed, as Vercel serves it and as Lighthouse measures it.
 const COMPRESSED_ENCODINGS = ["br", "gzip", "zstd"];
@@ -85,12 +87,14 @@ try {
         if (uncompressed.length) problems.push(`${label}: sent uncompressed: ${[...new Set(uncompressed)].join(", ")}`);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         if (overflow > 0) problems.push(`${label}: horizontal page overflow ${overflow}px`);
-        // The only script is the same-origin copy script: no inline code.
+        // The only scripts are same-origin modules: the copy script on every
+        // page and the terminal replay on the home page. No inline code.
         const scripts = await page.locator("script").evaluateAll((elements) =>
           elements.map((element) => ({ src: element.getAttribute("src") ?? "", type: element.getAttribute("type") ?? "", inline: (element.textContent ?? "").trim() !== "" })),
         );
-        if (scripts.length !== 1 || !/^\/copy\.[0-9a-f]{10}\.js$/.test(scripts[0].src) || scripts[0].type !== "module" || scripts[0].inline) {
-          problems.push(`${label}: expected only the copy script, found ${JSON.stringify(scripts)}`);
+        const wanted = path === "/" ? [/^\/copy\.[0-9a-f]{10}\.js$/, /^\/terminal\.[0-9a-f]{10}\.js$/] : [/^\/copy\.[0-9a-f]{10}\.js$/];
+        if (scripts.length !== wanted.length || scripts.some((script, index) => !wanted[index].test(script.src) || script.type !== "module" || script.inline)) {
+          problems.push(`${label}: expected only ${path === "/" ? "the copy and terminal scripts" : "the copy script"}, found ${JSON.stringify(scripts)}`);
         }
         if (theme === "light" && width === 1440) await checkMetadata(page, path);
         if (theme === "light" && width === 1440) await checkDetails(page, path);
@@ -152,6 +156,47 @@ try {
     await page.close();
   }
 
+  // The terminal replays the captured session. Enter on an empty line runs
+  // the next command and prints exactly what the capture recorded; a typed
+  // command works too, with other quoting; a command out of order runs
+  // nothing; Tab still leaves the prompt; the window follows the newest line
+  // and is a keyboard stop once it scrolls. With motion the command is typed
+  // out first, and the result is the same.
+  for (const reducedMotion of /** @type {const} */ (["reduce", "no-preference"])) {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion });
+    await page.goto(base + "/", { waitUntil: "networkidle" });
+    const label = `/ terminal (${reducedMotion} motion)`;
+    /** @returns {Promise<string[]>} */
+    const shown = () => page.locator("figure.session pre.session-body .ln").evaluateAll((lines) => lines.map((line) => (line.textContent ?? "").replace(/\u00a0/g, " ").trim()));
+    /** @param {number} count */
+    const settled = (count) => page.waitForFunction((count) => document.querySelectorAll("figure.session pre.session-body .ln").length >= count, count, { timeout: 5000 });
+    const input = page.locator("figure.session .session-prompt input");
+    if ((await shown()).length !== 1) problems.push(`${label}: expected one comment before anything runs, found ${JSON.stringify(await shown())}`);
+    await input.fill(SESSION.steps[2].command);
+    await input.press("Enter");
+    if (!(await shown()).at(-1)?.startsWith("# Run ")) problems.push(`${label}: a command out of order was not refused`);
+    let expected = (await shown()).length;
+    for (const [index, step] of SESSION.steps.entries()) {
+      // The second command is typed with double quotes; the others run from Enter.
+      const typed = index === 1 ? step.command.replace(/'([^']*)'/g, '"$1"') : step.command;
+      if (index === 1) await input.fill(typed);
+      await input.press("Enter");
+      const lines = [step.command, ...step.stderr, ...step.stdout].map((line) => line.trim());
+      expected += lines.length;
+      await settled(expected);
+      const printed = (await shown()).slice(expected - lines.length, expected);
+      if (printed[0] !== typed) problems.push(`${label}: step ${index + 1} echoed ${JSON.stringify(printed[0])}`);
+      if (JSON.stringify(printed.slice(1)) !== JSON.stringify(lines.slice(1))) problems.push(`${label}: step ${index + 1} printed ${JSON.stringify(printed.slice(1))}`);
+    }
+    const end = await page.locator("figure.session").evaluate((figure) => ({ stop: figure.getAttribute("tabindex"), gap: figure.scrollHeight - figure.clientHeight - figure.scrollTop }));
+    if (end.stop !== "0") problems.push(`${label}: the window scrolls but is not a keyboard stop`);
+    if (end.gap > 2) problems.push(`${label}: the window is ${end.gap} px short of the newest line`);
+    await input.focus();
+    await page.keyboard.press("Tab");
+    if (await input.evaluate((element) => element === document.activeElement)) problems.push(`${label}: Tab does not leave the prompt`);
+    await page.close();
+  }
+
   // Each keyboard stop in the record highlights its field where it can be
   // seen, on a phone and on a desktop screen.
   for (const [width, height] of [[375, 667], [1440, 900]]) {
@@ -177,8 +222,8 @@ try {
 
   // Every width from 320 to 1920 px, with the web fonts and with fallback
   // fonts:
-  // - the page never scrolls sideways, and nothing scrolls without being a
-  //   keyboard stop;
+  // - the page never scrolls sideways, and nothing scrolls, sideways or down,
+  //   without being a keyboard stop;
   // - no keyboard stop is idle;
   // - no short word in a code block runs past the block's edge;
   // - a code block that cannot wrap (a hex dump) leaves 5% of its room spare,
@@ -205,7 +250,9 @@ try {
           if (overflow > 0) faults.push("the page scrolls sideways");
           for (const element of document.querySelectorAll("body *")) {
             const style = getComputedStyle(element);
-            const scrolls = /auto|scroll/.test(style.overflowX) && element.scrollWidth > element.clientWidth;
+            const scrolls =
+              (/auto|scroll/.test(style.overflowX) && element.scrollWidth > element.clientWidth) ||
+              (/auto|scroll/.test(style.overflowY) && element.scrollHeight > element.clientHeight);
             const stop = element.getAttribute("tabindex") === "0";
             if (scrolls && !stop) faults.push(`${name(element)} scrolls but is not a keyboard stop`);
             if (stop && !scrolls) faults.push(`${name(element)} is a keyboard stop that does not scroll`);
@@ -495,4 +542,4 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`${PAGES.length + 1} pages x 2 themes x 2 widths: statuses, headers, compression, metadata, console, overflow and axe WCAG 2.2 AA all clean; record highlights, markers, fonts, code and JSON copy, copy buttons, code without the stylesheet, unbreakable short words, inline code and readable-byte marks clean; every record keyboard stop lights its field on screen at 375x667 and 1440x900; no motion with reduced motion; record bytes on the first screen at 360x740, 375x667 and 390x844; at every width from 320 to 1920 px, with web and fallback fonts, no overflow, no idle or unreachable stops, 5% spare room in code that cannot wrap and diagram text of 10.5 px or more; keyboard pass clean at 360 and 1440 px`);
+console.log(`${PAGES.length + 1} pages x 2 themes x 2 widths: statuses, headers, compression, metadata, console, overflow and axe WCAG 2.2 AA all clean; record highlights, markers, fonts, code and JSON copy, copy buttons, code without the stylesheet, unbreakable short words, inline code and readable-byte marks clean; every record keyboard stop lights its field on screen at 375x667 and 1440x900; the terminal replays every captured line with and without motion; no motion with reduced motion; record bytes on the first screen at 360x740, 375x667 and 390x844; at every width from 320 to 1920 px, with web and fallback fonts, no overflow, no idle or unreachable stops, 5% spare room in code that cannot wrap and diagram text of 10.5 px or more; keyboard pass clean at 360 and 1440 px`);

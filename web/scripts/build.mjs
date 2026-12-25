@@ -277,7 +277,7 @@ ${page.route === "/404" ? "" : `<meta property="og:url" content="${canonical}">\
 <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${STYLESHEET}">
 <script type="module" src="${SCRIPT}"></script>
-</head>
+${page.route === "/" ? `<script type="module" src="${TERMINAL}"></script>\n` : ""}</head>
 <body${page.bodyClass ? ` class="${page.bodyClass}"` : ""}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
@@ -292,7 +292,7 @@ ${keepCodeWords(page.body)}
 <footer class="site-footer">
 <div class="wrap">
 <p class="colophon">Diarist ${VERSION_LABEL} · MIT license</p>
-<p class="facts">Built from commit <a href="${REPO_URL}/commit/${COMMIT}">${COMMIT}</a> of the <a href="${REPO_URL}">repository</a>. This site sets no cookies; its one script only adds copy buttons. Type: Archivo and IBM Plex Mono, both under the SIL Open Font License.</p>
+<p class="facts">Built from commit <a href="${REPO_URL}/commit/${COMMIT}">${COMMIT}</a> of the <a href="${REPO_URL}">repository</a>. This site sets no cookies; its scripts only add copy buttons and replay the terminal session. Type: Archivo and IBM Plex Mono, both under the SIL Open Font License.</p>
 </div>
 </footer>
 </body>
@@ -571,6 +571,8 @@ const STYLESHEET_SOURCE = readFileSync(join(WEB, "src", "styles.css"), "utf8") +
 const STYLESHEET = `/styles.${createHash("sha256").update(STYLESHEET_SOURCE).digest("hex").slice(0, 10)}.css`;
 const SCRIPT_SOURCE = readFileSync(join(WEB, "src", "copy.js"), "utf8");
 const SCRIPT = `/copy.${createHash("sha256").update(SCRIPT_SOURCE).digest("hex").slice(0, 10)}.js`;
+const TERMINAL_SOURCE = readFileSync(join(WEB, "src", "terminal.js"), "utf8");
+const TERMINAL = `/terminal.${createHash("sha256").update(TERMINAL_SOURCE).digest("hex").slice(0, 10)}.js`;
 
 /** The feature list on the home page. */
 const FEATURES = [
@@ -626,7 +628,9 @@ ${panels}
 /**
  * The terminal session captured by scripts/capture_session.py: each command
  * as typed, then exactly what it printed (standard error first, as it appears
- * in a terminal). Nothing is shortened.
+ * in a terminal). Nothing is shortened; the window is as tall as a terminal
+ * and scrolls under its title bar, and it can be focused so the keyboard can
+ * scroll it too.
  */
 function sessionDemo() {
   /** @param {string} text @param {string} kind */
@@ -636,7 +640,7 @@ function sessionDemo() {
     ...step.stderr.map((text) => line(text, "err")),
     ...step.stdout.map((text) => line(text, "out")),
   ]);
-  return `<figure class="session">
+  return `<figure class="session" tabindex="0">
 <figcaption class="session-bar">Terminal: ${escapeHtml(session.root_path.split("/").pop() ?? "")}</figcaption>
 <pre class="code session-body"><code>${joinLines(lines)}</code></pre>
 </figure>`;
@@ -883,6 +887,7 @@ mkdirSync(DIST, { recursive: true });
 
 write(STYLESHEET.slice(1), STYLESHEET_SOURCE);
 write(SCRIPT.slice(1), SCRIPT_SOURCE);
+write(TERMINAL.slice(1), TERMINAL_SOURCE);
 write("index.html", homePage());
 write("docs.html", docsIndex());
 for (const doc of DOCS) write(`${doc.route.slice(1)}.html`, docPage(doc));
