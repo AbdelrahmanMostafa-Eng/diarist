@@ -40,6 +40,19 @@ _UNSAFE_OUTPUT = re.compile(
     "[\u0080-\u009f\u061c\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069\ud800-\udfff]"
 )
 
+
+def _contains_unsafe_character(value: str, *, include_surrogates: bool = False) -> bool:
+    for character in value:
+        codepoint = ord(character)
+        if (
+            (codepoint < 0x20 and codepoint not in {0x09, 0x0A, 0x0D})
+            or 0x7F <= codepoint <= 0x9F
+            or (include_surrogates and 0xD800 <= codepoint <= 0xDFFF)
+        ):
+            return True
+    return False
+
+
 safe_text_strategy = st.text(
     alphabet=st.characters(blacklist_categories=("Cs", "Cc"), blacklist_characters="\u2028\u2029"),
     min_size=1,
@@ -57,7 +70,7 @@ def test_text_validators_either_accept_unchanged_or_raise_validation_error(value
             continue
         assert result is not None
         assert result.strip() == value.strip()
-        assert not re.search("[\ud800-\udfff\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]", result)
+        assert not _contains_unsafe_character(result, include_surrogates=True)
 
 
 @FAST
@@ -107,7 +120,7 @@ def test_rendered_strings_round_trip_exactly(value: str) -> None:
     assert json.loads(text)["content"] == value
     assert not _UNSAFE_OUTPUT.search(text)
     text.encode("utf-8")
-    assert not re.search("[\x00-\x08\x0b-\x1f\x7f-\x9f]", safe_text(value))
+    assert not _contains_unsafe_character(safe_text(value))
 
 
 @FAST

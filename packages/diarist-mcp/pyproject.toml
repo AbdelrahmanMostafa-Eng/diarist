@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=83.0.0"]
+requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -13,6 +13,17 @@ dependencies = ["diarist==2.2.0", "mcp==2.3.0"]
 [project.scripts]
 diarist-mcp = "diarist_mcp:main"
 
+[dependency-groups]
+test = ["pytest==9.2.0", "setuptools==84.2.1"]
+audit = [
+  "filelock==4.3.2; python_version >= '3.11'",
+  "pip==26.2.1; python_version >= '3.11'",
+  "pip-audit==2.10.1; python_version >= '3.11'",
+]
+
 [tool.setuptools]
 py-modules = ["diarist_mcp"]
 package-dir = {"" = "src"}
+
+[tool.uv.sources]
+diarist = { path = "../..", editable = true }

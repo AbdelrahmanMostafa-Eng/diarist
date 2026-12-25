@@ -49,13 +49,17 @@ envelope and every existing command are unchanged.
 
 - Scope write-capable GitHub Actions token permissions to the individual jobs
   that need them.
+- Lock Python CI dependencies, use safe `filelock` versions across supported
+  Python releases and require pull-request reviews and passing checks before
+  merging to `main`.
 
 ### Contributors
 
 - @AbdelrahmanMostafa-Eng requested the 2.2.0 release: standalone executables,
   the browser viewer, automatic recall and the website redesign.
 - @Copilot tightened GitHub Actions permissions for the security scans and
-  contributor avatar updates. [PR #113](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/113)
+  contributor avatar updates, locked CI dependencies and fixed flagged
+  property-test character checks. [PR #114](https://github.com/AbdelrahmanMostafa-Eng/diarist/pull/114)
 - @AbdelrahmanMostafa-Eng requested the update to `diarist-agents.vercel.app`
   for canonical links, social previews and the sitemap.
 - @Eric-Kambire made the website version sync check tolerate CRLF checkouts
