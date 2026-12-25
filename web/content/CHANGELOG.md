@@ -2,6 +2,18 @@
 
 All notable changes to Diarist are documented here.
 
+## Unreleased
+
+### Changed
+
+- The website's motion is now limited to quick hover feedback. Pages no
+  longer animate on load, on scroll or between pages, the progress bar and
+  blinking caret are gone, and the feature list and terminal demo are plainer.
+
+### Contributors
+
+- @AbdelrahmanMostafa-Eng asked for simpler website effects with no delays.
+
 ## [2.2.0] - 2026-12-24
 
 Diarist for everyone: no Python required, memories you can read in a
