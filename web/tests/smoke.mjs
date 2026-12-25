@@ -6,7 +6,7 @@
  *
  * For every page, in light and dark themes at 360 and 1440 px: HTTP status,
  * security headers, no console errors or CSP violations, no horizontal page
- * scroll, no scripts, and axe-core with the WCAG 2.0/2.1/2.2 A and AA rules.
+ * scroll, one same-origin copy script and nothing else, and axe-core with the WCAG 2.0/2.1/2.2 A and AA rules.
  * Every page also has a unique title, a plain-text description of a useful
  * length, and complete link-preview metadata. With reduced motion nothing
  * moves. On the home page, selecting the JSON panel gives exactly the captured
@@ -55,7 +55,7 @@ const browser = await chromium.launch();
 try {
   for (const theme of /** @type {const} */ (["light", "dark"])) {
     for (const width of [360, 1440]) {
-      const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme });
+      const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme, permissions: ["clipboard-read", "clipboard-write"] });
       for (const path of [...PAGES, "/this-page-does-not-exist"]) {
         const page = await context.newPage();
         /** @type {string[]} */
@@ -68,7 +68,7 @@ try {
         const uncompressed = [];
         page.on("response", (reply) => {
           const { pathname } = new URL(reply.url());
-          const text = reply.request().resourceType() === "document" || /\.(css|svg|xml|txt)$/.test(pathname);
+          const text = reply.request().resourceType() === "document" || /\.(css|js|svg|xml|txt)$/.test(pathname);
           if (text && reply.status() !== 308 && !COMPRESSED_ENCODINGS.includes(reply.headers()["content-encoding"] || "")) uncompressed.push(pathname);
         });
         const response = await page.goto(base + path, { waitUntil: "networkidle" });
@@ -85,8 +85,13 @@ try {
         if (uncompressed.length) problems.push(`${label}: sent uncompressed: ${[...new Set(uncompressed)].join(", ")}`);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         if (overflow > 0) problems.push(`${label}: horizontal page overflow ${overflow}px`);
-        const scripts = await page.locator("script").count();
-        if (scripts) problems.push(`${label}: ${scripts} script element(s)`);
+        // The only script is the same-origin copy script: no inline code.
+        const scripts = await page.locator("script").evaluateAll((elements) =>
+          elements.map((element) => ({ src: element.getAttribute("src") ?? "", type: element.getAttribute("type") ?? "", inline: (element.textContent ?? "").trim() !== "" })),
+        );
+        if (scripts.length !== 1 || !/^\/copy\.[0-9a-f]{10}\.js$/.test(scripts[0].src) || scripts[0].type !== "module" || scripts[0].inline) {
+          problems.push(`${label}: expected only the copy script, found ${JSON.stringify(scripts)}`);
+        }
         if (theme === "light" && width === 1440) await checkMetadata(page, path);
         if (theme === "light" && width === 1440) await checkDetails(page, path);
         if (path === "/") {
@@ -369,6 +374,24 @@ async function checkDetails(page, path) {
     );
     if (shown.length !== 1 || shown[0].id !== id.replace("install-", "install-panel-") || shown[0].copied !== shown[0].expected || !shown[0].expected) {
       problems.push(`${path}: choosing ${id} does not show exactly its own install command (${JSON.stringify(shown)})`);
+      continue;
+    }
+    // Its copy button puts exactly that command on the clipboard and says so.
+    const button = page.locator(`#${shown[0].id} button.copy`);
+    if (!(await button.isVisible())) {
+      problems.push(`${path}: the ${id} command has no visible copy button`);
+      continue;
+    }
+    await page.evaluate(() => navigator.clipboard.writeText(""));
+    await button.click();
+    await page.waitForFunction((target) => document.querySelector(`#${target} button.copy`)?.getAttribute("aria-label") === "Copied", shown[0].id, { timeout: 2000 }).catch(() => {});
+    const result = await page.evaluate(async (target) => ({
+      clipboard: await navigator.clipboard.readText(),
+      label: document.querySelector(`#${target} button.copy`)?.getAttribute("aria-label"),
+      status: document.querySelector('[role="status"]')?.textContent,
+    }), shown[0].id);
+    if (result.clipboard !== shown[0].expected || result.label !== "Copied" || !result.status) {
+      problems.push(`${path}: copying the ${id} command gave ${JSON.stringify(result)}, expected ${JSON.stringify(shown[0].expected)}`);
     }
   }
   // No short word in a code block or the JSON panel can break across lines.
@@ -472,4 +495,4 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`${PAGES.length + 1} pages x 2 themes x 2 widths: statuses, headers, compression, metadata, console, overflow and axe WCAG 2.2 AA all clean; record highlights, markers, fonts, code and JSON copy, code without the stylesheet, unbreakable short words, inline code and readable-byte marks clean; every record keyboard stop lights its field on screen at 375x667 and 1440x900; no motion with reduced motion; record bytes on the first screen at 360x740, 375x667 and 390x844; at every width from 320 to 1920 px, with web and fallback fonts, no overflow, no idle or unreachable stops, 5% spare room in code that cannot wrap and diagram text of 10.5 px or more; keyboard pass clean at 360 and 1440 px`);
+console.log(`${PAGES.length + 1} pages x 2 themes x 2 widths: statuses, headers, compression, metadata, console, overflow and axe WCAG 2.2 AA all clean; record highlights, markers, fonts, code and JSON copy, copy buttons, code without the stylesheet, unbreakable short words, inline code and readable-byte marks clean; every record keyboard stop lights its field on screen at 375x667 and 1440x900; no motion with reduced motion; record bytes on the first screen at 360x740, 375x667 and 390x844; at every width from 320 to 1920 px, with web and fallback fonts, no overflow, no idle or unreachable stops, 5% spare room in code that cannot wrap and diagram text of 10.5 px or more; keyboard pass clean at 360 and 1440 px`);

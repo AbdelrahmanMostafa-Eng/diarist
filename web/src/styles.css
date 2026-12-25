@@ -41,7 +41,6 @@
   --signal-wash: rgba(184, 58, 11, 0.12);
   --neutral-wash: rgba(17, 17, 17, 0.08);
   --scroll-shade: rgba(17, 17, 17, 0.22);
-  --seal: rgba(17, 17, 17, 0.1);
   --focus: #111111;
   --sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --mono: "Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -63,8 +62,7 @@
     --signal-wash: rgba(255, 138, 76, 0.16);
     --neutral-wash: rgba(237, 237, 237, 0.1);
     --scroll-shade: rgba(237, 237, 237, 0.24);
-    --seal: rgba(237, 237, 237, 0.16);
-    --focus: #ededed;
+      --focus: #ededed;
   }
 }
 
@@ -1639,26 +1637,64 @@ pre.json .ln {
   margin: 0;
 }
 
-.install-switch label {
-  display: inline-block;
-  padding: 6px 14px;
+.install-track {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 100%;
+  padding: 3px;
   border: 1px solid var(--rule);
-  border-radius: 999px;
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.install-switch label {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 6px 14px;
+  border-radius: 5px;
   font-size: 15px;
-  line-height: 1.4;
+  line-height: 1.35;
+  text-align: center;
   cursor: pointer;
   color: var(--ink-2);
 }
 
 .install-switch label:hover {
-  border-color: var(--ink-2);
   color: var(--ink);
 }
 
 .install-switch input:checked + label {
   background: var(--ink);
-  border-color: var(--ink);
   color: var(--paper);
+}
+
+/* Where :has() works, one ink thumb slides under the chosen system. */
+@supports selector(:has(*)) {
+  .install-track::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / 3);
+    border-radius: 5px;
+    background: var(--ink);
+  }
+
+  .install-switch:has(#install-windows:checked) .install-track::before {
+    translate: 100% 0;
+  }
+
+  .install-switch:has(#install-pipx:checked) .install-track::before {
+    translate: 200% 0;
+  }
+
+  .install-switch input:checked + label {
+    background: transparent;
+  }
 }
 
 .install-switch input:focus-visible + label {
@@ -1694,39 +1730,29 @@ pre.json .ln {
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
-  gap: 16px;
+  gap: 28px 32px;
 }
 
 .feature {
   position: relative;
-  padding: 20px 20px 18px;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  background: var(--paper);
+  padding-top: 14px;
+  border-top: 1px solid var(--rule-strong);
 }
 
 .feature::before {
   content: "";
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(120% 80% at 0% 0%, var(--neutral-wash), transparent 60%);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.feature:hover {
-  border-color: var(--ink-2);
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
 }
 
 .feature:hover::before {
-  opacity: 1;
-}
-
-.feature-icon {
-  display: block;
-  margin-bottom: 12px;
-  color: var(--ink);
+  transform: scaleX(1);
 }
 
 .feature h3 {
@@ -1748,31 +1774,17 @@ pre.json .ln {
 
 .session {
   border: 1px solid var(--rule-strong);
-  border-radius: 10px;
+  border-radius: 8px;
   overflow: hidden;
   background: var(--panel);
+  box-shadow: 0 1px 1px var(--scroll-shade), 0 22px 44px -32px var(--scroll-shade);
 }
 
 .session-bar {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 10px 14px;
+  padding: 8px 18px;
   border-bottom: 1px solid var(--rule);
-  font-size: 13px;
-}
-
-.session-bar span {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 1px solid var(--ink-2);
-}
-
-.session-bar b {
-  margin-left: 8px;
   font-family: var(--mono);
-  font-weight: 400;
+  font-size: 13px;
   color: var(--ink-2);
 }
 
@@ -1806,185 +1818,182 @@ pre.session-body {
   font-style: italic;
 }
 
-.caret {
-  display: inline-block;
-  width: 0.6em;
-  height: 1.1em;
-  vertical-align: text-bottom;
-  background: var(--ink);
+
+/* Copy buttons ---------------------------------------------------------
+   Shown by src/copy.js where the clipboard can be written. The space is
+   reserved from the first paint, so revealing a button moves nothing. */
+
+pre.code:has(> .copy) {
+  position: relative;
+  padding-right: 52px;
 }
 
-/* Reading progress, shown only where scroll-driven animation runs. */
-.progress {
+.copy {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  background: var(--paper);
+  color: var(--ink-2);
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.copy[hidden] {
   display: none;
 }
 
+.copy:hover,
+.copy[data-state] {
+  border-color: var(--ink-2);
+  color: var(--ink);
+}
+
+.copy:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.copy svg {
+  grid-area: 1 / 1;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.copy .copied-icon,
+.copy[data-state="copied"] .copy-icon {
+  opacity: 0;
+  scale: 0.5;
+}
+
+.copy[data-state="copied"] .copied-icon {
+  opacity: 1;
+  scale: 1;
+}
+
+.copy::after {
+  content: "Copied";
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 8px);
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 12.5px/1 var(--sans);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: 4px -50%;
+}
+
+.copy[data-state="failed"]::after {
+  content: "Select the text to copy";
+}
+
+.copy[data-state]::after {
+  opacity: 1;
+  translate: 0 -50%;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* Motion ----------------------------------------------------------------
-   Everything that moves is opt-in: nothing animates under reduced motion,
-   and scroll effects only run where the browser supports them, so other
-   browsers show the finished state. Text never fades through low contrast:
-   it slides and unclips instead. */
+   Motion answers the reader: hover, press, copy, choosing a system. Nothing
+   waits to appear. Sections settle a few pixels as they scroll in, fully
+   visible throughout, and only where scroll timelines exist. Everything here
+   is off under reduced motion. */
 
 @media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-
-  @view-transition {
-    navigation: auto;
-  }
-
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 260ms;
-    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-
   a {
-    transition:
-      text-decoration-thickness 160ms ease-out,
-      text-underline-offset 160ms ease-out;
+    transition: text-underline-offset 140ms ease-out;
   }
 
   a:hover {
     text-underline-offset: 0.26em;
   }
 
-  .site-nav a,
+  .site-nav a {
+    transition:
+      background-color 140ms ease-out,
+      border-color 140ms ease-out,
+      color 140ms ease-out;
+  }
+
   .install-switch label {
     transition:
-      background-color 180ms ease-out,
-      border-color 180ms ease-out,
-      color 180ms ease-out;
+      color 200ms ease-out,
+      scale 120ms ease-out;
   }
 
-  /* The hero settles into place on load. It stays fully visible throughout,
-     so the largest paint and contrast are unaffected. */
-  .masthead .lede,
-  .masthead .peek,
-  .masthead .install,
-  .masthead .facts {
-    animation: settle 720ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  .install-switch label:active,
+  .copy:active {
+    scale: 0.96;
   }
 
-  .masthead .peek {
-    animation-delay: 80ms;
-  }
-
-  .masthead .install {
-    animation-delay: 160ms;
-  }
-
-  .masthead .facts {
-    animation-delay: 240ms;
-  }
-
-  /* A rule draws itself under the headline: the seal. */
-  .seal {
-    background-image: linear-gradient(var(--seal), var(--seal));
-    background-repeat: no-repeat;
-    background-position: 0 88%;
-    background-size: 100% 0.34em;
-    animation: seal 1100ms 250ms cubic-bezier(0.65, 0, 0.35, 1) both;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-  }
-
-  .feature {
-    transition:
-      transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1),
-      border-color 220ms ease-out,
-      box-shadow 220ms ease-out;
+  .install-track::before {
+    transition: translate 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   .feature::before {
-    transition: opacity 220ms ease-out;
+    transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
-  .feature:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 30px -18px var(--scroll-shade);
+  .copy {
+    transition:
+      color 140ms ease-out,
+      border-color 140ms ease-out,
+      scale 120ms ease-out;
   }
 
-  .feature-icon {
-    transition: transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  .copy svg {
+    transition:
+      opacity 160ms ease-out,
+      scale 260ms cubic-bezier(0.3, 1.4, 0.5, 1);
   }
 
-  .feature:hover .feature-icon {
-    transform: scale(1.08) rotate(-4deg);
-  }
-
-  .caret {
-    animation: blink 1.1s steps(1) infinite;
+  .copy::after {
+    transition:
+      opacity 160ms ease-out,
+      translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   @supports (animation-timeline: view()) {
-    /* Sections and cards unclip upward as they enter the viewport. */
-    .section:not(.masthead, .features-section, .session-section) > .body,
-    .section:not(.masthead) > .full,
-    .reveal {
-      animation: unclip linear both;
+    .section:not(.masthead) {
+      animation: settle linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 70%;
-    }
-
-    /* Each line of the transcript appears as it scrolls into view. */
-    .session-line {
-      animation: line-in linear both;
-      animation-timeline: view();
-      animation-range: entry 40% entry 100%;
-    }
-
-    .progress {
-      display: block;
-      position: fixed;
-      inset: 0 0 auto;
-      height: 3px;
-      z-index: 20;
-      background: var(--ink);
-      transform-origin: 0 50%;
-      animation: progress linear both;
-      animation-timeline: scroll(root block);
+      animation-range: entry 0% entry 35%;
     }
   }
 }
 
 @keyframes settle {
-  from { transform: translateY(14px); }
-  to { transform: none; }
-}
-
-@keyframes seal {
-  from { background-size: 0 0.34em; }
-  to { background-size: 100% 0.34em; }
-}
-
-@keyframes unclip {
-  from { clip-path: inset(0 0 35% 0); transform: translateY(28px); }
-  to { clip-path: inset(0 0 -40px 0); transform: none; }
-}
-
-@keyframes line-in {
-  from { clip-path: inset(0 100% 0 0); transform: translateX(-6px); }
-  to { clip-path: inset(0 -1em 0 0); transform: none; }
-}
-
-@keyframes progress {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
-@keyframes blink {
-  50% { opacity: 0; }
+  from { translate: 0 18px; }
+  to { translate: none; }
 }
 
 @media (forced-colors: active) {
   .install-switch input:checked + label {
     border: 2px solid Highlight;
-  }
-
-  .caret,
-  .progress {
-    display: none;
   }
 }

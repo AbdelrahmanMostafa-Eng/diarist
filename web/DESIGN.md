@@ -122,7 +122,7 @@ The markup is written by `scripts/code.mjs`, tested on its own by
 
 - **Home**: masthead (name, one-sentence definition, the record peek, an
   install switch with one command per system, three facts with their limits);
-  six features in a grid of cards; a terminal transcript of real output (record,
+  six short feature notes under thin rules; a terminal transcript of real output (record,
   recall, export); the record; paths through the vault (diagram); protects /
   does not protect, as two columns of equal weight; start.
 - **Docs**: left index (quick start, CLI reference, JSON schema, backup, recovery,
@@ -135,28 +135,30 @@ The markup is written by `scripts/code.mjs`, tested on its own by
 
 ## Motion
 
-Motion explains arrival, never decorates a resting page, and is entirely CSS
-(the CSP allows no scripts). All of it sits inside
+Motion answers the reader and never makes them wait. Each page is final on its
+first paint: nothing fades in, nothing is hidden until it scrolls into view,
+and nothing animates between pages. All of it sits inside
 `prefers-reduced-motion: no-preference`; with reduced motion nothing moves,
 which tests/smoke.mjs checks.
 
-- **Arrival.** The masthead's lede, record peek, install switch and facts
-  settle 14 px upward in a 240 ms stagger. They stay fully opaque, so the
-  largest paint and every contrast ratio are unaffected. A soft highlighter
-  stroke, a 10% ink wash, draws under the headline once: the seal.
-- **Scroll.** Where `animation-timeline: view()` is supported, sections and
-  feature cards unclip upward as they enter, and transcript lines appear one
-  by one. Text slides and unclips; it never fades through low contrast.
-  Browsers without scroll timelines show the finished page.
-- **Between pages.** Same-origin navigations cross-fade with a 260 ms view
-  transition.
-- **Feedback.** Cards lift 3 px with a soft shadow and a corner wash; icons
-  tilt; underlines thicken and drop; install choices fill with ink. A 3 px
-  ink bar at the top of the window tracks reading progress.
-- **Durations** stay between 120 and 1100 ms, eased with
-  `cubic-bezier(0.2, 0.7, 0.2, 1)`; only the terminal caret repeats.
+- **Feedback.** Link underlines drop slightly on hover; navigation links
+  change color in 140 ms. Pressing a choice or a copy button scales it to 96%.
+- **Install switch.** One ink thumb slides under the chosen system in 280 ms.
+  Without `:has()` the chosen label is filled instead and every command shows.
+- **Feature notes.** On hover an ink rule draws across the top of the note.
+- **Copy buttons.** Every code block has one. The icon turns into a check and
+  a small "Copied" label slides in for 1.6 s; a screen reader hears the same
+  through a status message. The buttons are the site's only script
+  (`src/copy.js`, same origin, allowed by `script-src 'self'`); without it they
+  stay hidden and the text can still be selected. The space is reserved from
+  the first paint, so revealing them moves nothing.
+- **Scroll.** Where scroll-driven animations exist, each section after the
+  first settles 18 px into place as it enters. It is fully visible throughout
+  and tied to the scroll position, so it never lags behind the reader.
+- **Not used.** No entrance animations on load, no page cross-fades, no
+  progress bar, no blinking caret, no glows or floating cards.
 
-The page then rests still. Inspecting a record field highlights its bytes and shows
+Inspecting a record field highlights its bytes and shows
 its position and length along the lower edge of its legend cell. Each cell
 represents the full captured row. In the vault diagrams, pointing at a letter
 or its note emphasizes the corresponding interruption line. Activating a

@@ -2,7 +2,8 @@
 /**
  * Build the Diarist website into web/dist.
  *
- * Every page is static HTML with one external stylesheet and no scripts.
+ * Every page is static HTML with one external stylesheet and one small
+ * same-origin script, src/copy.js, which only adds copy buttons to code blocks.
  * Content comes from web/content, which scripts/sync-content.mjs copies from
  * the repository's docs/ and CHANGELOG.md, and from content/record.json, which
  * scripts/capture_record.py captures from the real CLI.
@@ -274,10 +275,10 @@ ${page.route === "/404" ? "" : `<meta property="og:url" content="${canonical}">\
 <link rel="preload" href="/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${STYLESHEET}">
+<script type="module" src="${SCRIPT}"></script>
 </head>
 <body${page.bodyClass ? ` class="${page.bodyClass}"` : ""}>
 <a class="skip" href="#main">Skip to content</a>
-<div class="progress" aria-hidden="true"></div>
 <header class="site-header">
 <div class="wrap">
 <a class="wordmark" href="/">Diarist <span>${VERSION_LABEL}</span></a>
@@ -290,7 +291,7 @@ ${keepCodeWords(page.body)}
 <footer class="site-footer">
 <div class="wrap">
 <p class="colophon">Diarist ${VERSION_LABEL} · MIT license</p>
-<p class="facts">Built from commit <a href="${REPO_URL}/commit/${COMMIT}">${COMMIT}</a> of the <a href="${REPO_URL}">repository</a>. This site loads no scripts and sets no cookies. Type: Archivo and IBM Plex Mono, both under the SIL Open Font License.</p>
+<p class="facts">Built from commit <a href="${REPO_URL}/commit/${COMMIT}">${COMMIT}</a> of the <a href="${REPO_URL}">repository</a>. This site sets no cookies; its one script only adds copy buttons. Type: Archivo and IBM Plex Mono, both under the SIL Open Font License.</p>
 </div>
 </footer>
 </body>
@@ -566,57 +567,38 @@ ${rule("")} {
 
 const STYLESHEET_SOURCE = readFileSync(join(WEB, "src", "styles.css"), "utf8") + highlightRules() + crashHighlightRules() + indentRules();
 const STYLESHEET = `/styles.${createHash("sha256").update(STYLESHEET_SOURCE).digest("hex").slice(0, 10)}.css`;
+const SCRIPT_SOURCE = readFileSync(join(WEB, "src", "copy.js"), "utf8");
+const SCRIPT = `/copy.${createHash("sha256").update(SCRIPT_SOURCE).digest("hex").slice(0, 10)}.js`;
 
-/** The feature grid on the home page. Icons are inline SVG drawn with currentColor. */
+/** The feature list on the home page. */
 const FEATURES = [
   {
-    icon: "lock",
     title: "Private by default",
     text: "Every memory is encrypted on disk. The vault ignores itself in Git and is readable only by your account.",
   },
   {
-    icon: "spark",
     title: "Works with your agents",
     text: 'Claude Code, Codex, Cursor, Copilot, Gemini CLI, Cline, Aider, Zed and Junie. Claude Code can <a href="/docs/agents#automatic-recall">recall it at every session start</a>.',
   },
   {
-    icon: "eye",
     title: "Readable by people",
     text: 'Export one offline page with search and filters that anyone can open in a browser. <a href="/docs/transfer#read-memories-in-a-browser">The viewer</a>.',
   },
   {
-    icon: "bolt",
     title: "Install in one line",
     text: 'A single executable for Linux, macOS and Windows, checked against the release checksums. No Python required. <a href="/docs/quickstart#install">Install options</a>.',
   },
   {
-    icon: "shield",
     title: "Hard to break",
     text: 'Locks, crash-safe writes, verified backups and key rotation. Vaults made by 1.0.0 keep working. <a href="/docs/recovery">Recovery</a>.',
   },
   {
-    icon: "terminal",
     title: "Scriptable everywhere",
     text: 'Stable JSON with a published schema, a typed Python API, shell completions and an MCP adapter. <a href="/docs/cli">CLI reference</a>.',
   },
 ];
 
-/** @type {Record<string, string>} */
-const ICONS = {
-  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.8 2.8M14.9 14.9l2.8 2.8M6.3 17.7l2.8-2.8M14.9 9.1l2.8-2.8"/>',
-  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
-  shield: '<path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
-  terminal: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/>',
-};
-
-/** @param {string} name */
-function icon(name) {
-  return `<svg class="feature-icon" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
-}
-
-/** The install commands, one per system, behind a CSS-only switch (no scripts). */
+/** The install commands, one per system, behind a CSS-only switch. */
 function installSwitcher() {
   const options = [
     { id: "unix", label: "macOS and Linux", command: "curl -fsSL https://diarist-agents.vercel.app/install.sh | sh" },
@@ -633,13 +615,13 @@ function installSwitcher() {
     .map((option) => `<div class="install-panel" id="install-panel-${option.id}">${codeBlock(option.command)}</div>`)
     .join("");
   return `<div class="install">
-<fieldset class="install-switch"><legend>Install</legend>${radios}</fieldset>
+<fieldset class="install-switch"><legend>Install</legend><span class="install-track">${radios}</span></fieldset>
 ${panels}
 <p class="install-note">The scripts install one executable and check it against the release's <code class="nw">SHA256SUMS</code> first; a mismatch installs nothing. Read <a href="/install.sh">install.sh</a> or <a href="/install.ps1">install.ps1</a>, or see <a href="/docs/quickstart#install">every option</a>.</p>
 </div>`;
 }
 
-/** A terminal transcript of real CLI output; lines appear as it scrolls into view. */
+/** A terminal transcript of real CLI output. */
 function sessionDemo() {
   /** @type {Array<[string, string]>} kind ("in", "out", "note") and text */
   const lines = [
@@ -659,8 +641,8 @@ function sessionDemo() {
     lines.map(([kind, text]) => `<span class="ln i0 session-line session-${kind}">${keepShortWords(escapeHtml(kind === "note" ? `# ${text}` : text))}</span>`),
   );
   return `<figure class="session">
-<figcaption class="session-bar"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><b>Terminal: ~/checkout-service</b></figcaption>
-<pre class="code session-body"><code>${body}<span class="caret" aria-hidden="true"></span></code></pre>
+<figcaption class="session-bar">Terminal: ~/checkout-service</figcaption>
+<pre class="code session-body"><code>${body}</code></pre>
 </figure>`;
 }
 
@@ -673,7 +655,7 @@ function homePage() {
 <div class="body">
 <div class="intro">
 <div class="intro-text">
-<h1 id="intro"><span class="seal">Your project's memory, written down and sealed.</span></h1>
+<h1 id="intro">Your project's memory, written down and sealed.</h1>
 <p class="lede">Agents record decisions, facts, constraints and to-dos with <code class="nw">diarist record</code>, and every new session starts from them with <code class="nw">diarist recall</code>. It runs on your machine: no server, no account, no network connections.</p>
 </div>
 ${recordPeek()}
@@ -691,7 +673,7 @@ ${installSwitcher()}
 <div class="margin"><h2 id="features-title">Built for agents and the people who run them</h2><p>One small program, the same on every system.</p></div>
 <div class="body">
 <ul class="features">
-${FEATURES.map((feature) => `<li class="feature reveal">${icon(feature.icon)}<h3>${feature.title}</h3><p>${feature.text}</p></li>`).join("\n")}
+${FEATURES.map((feature) => `<li class="feature"><h3>${feature.title}</h3><p>${feature.text}</p></li>`).join("\n")}
 </ul>
 </div>
 </section>
@@ -904,6 +886,7 @@ rmSync(DIST, { recursive: true, force: true });
 mkdirSync(DIST, { recursive: true });
 
 write(STYLESHEET.slice(1), STYLESHEET_SOURCE);
+write(SCRIPT.slice(1), SCRIPT_SOURCE);
 write("index.html", homePage());
 write("docs.html", docsIndex());
 for (const doc of DOCS) write(`${doc.route.slice(1)}.html`, docPage(doc));
