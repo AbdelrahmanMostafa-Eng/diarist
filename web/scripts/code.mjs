@@ -73,8 +73,19 @@ export function joinLines(lines) {
  * @param {string} text plain text of the block
  */
 export function codeBlock(text) {
-  return `<pre class="code"><code>${joinLines(text.split("\n").map((line) => codeLine(line)))}</code></pre>`;
+  return `<pre class="code"><code>${joinLines(text.split("\n").map((line) => codeLine(line)))}</code>${COPY_BUTTON}</pre>`;
 }
+
+/**
+ * The copy button every code block carries. It ships hidden; src/copy.js shows
+ * it where the clipboard can be written. It holds no text, so selecting the
+ * block still copies only the code.
+ */
+export const COPY_BUTTON =
+  '<button type="button" class="copy" aria-label="Copy" hidden>' +
+  '<svg class="copy-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"/></svg>' +
+  '<svg class="copied-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3L13 4.5"/></svg>' +
+  "</button>";
 
 /**
  * Inline code that may break between its words, never inside a short word

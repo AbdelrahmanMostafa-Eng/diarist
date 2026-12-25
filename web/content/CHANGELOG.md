@@ -4,15 +4,23 @@ All notable changes to Diarist are documented here.
 
 ## Unreleased
 
+### Added
+
+- Every code block on the website has a copy button. It copies the exact
+  command and confirms with a check mark and a short "Copied" label that
+  screen readers also announce.
+
 ### Changed
 
-- The website's motion is now limited to quick hover feedback. Pages no
-  longer animate on load, on scroll or between pages, the progress bar and
-  blinking caret are gone, and the feature list and terminal demo are plainer.
+- The website's motion now only answers the reader: hover and press
+  feedback, an install switch whose highlight slides to the chosen system,
+  and sections that settle into place as they scroll in. Nothing waits to
+  appear on load, and the progress bar and blinking caret are gone.
 
 ### Contributors
 
-- @AbdelrahmanMostafa-Eng asked for simpler website effects with no delays.
+- @AbdelrahmanMostafa-Eng asked for simpler, quicker website effects with
+  premium touches and copy buttons.
 
 ## [2.2.0] - 2026-12-24
 

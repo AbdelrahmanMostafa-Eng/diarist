@@ -1637,26 +1637,64 @@ pre.json .ln {
   margin: 0;
 }
 
-.install-switch label {
-  display: inline-block;
-  padding: 6px 14px;
+.install-track {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 100%;
+  padding: 3px;
   border: 1px solid var(--rule);
-  border-radius: 3px;
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.install-switch label {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 6px 14px;
+  border-radius: 5px;
   font-size: 15px;
-  line-height: 1.4;
+  line-height: 1.35;
+  text-align: center;
   cursor: pointer;
   color: var(--ink-2);
 }
 
 .install-switch label:hover {
-  border-color: var(--ink-2);
   color: var(--ink);
 }
 
 .install-switch input:checked + label {
   background: var(--ink);
-  border-color: var(--ink);
   color: var(--paper);
+}
+
+/* Where :has() works, one ink thumb slides under the chosen system. */
+@supports selector(:has(*)) {
+  .install-track::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / 3);
+    border-radius: 5px;
+    background: var(--ink);
+  }
+
+  .install-switch:has(#install-windows:checked) .install-track::before {
+    translate: 100% 0;
+  }
+
+  .install-switch:has(#install-pipx:checked) .install-track::before {
+    translate: 200% 0;
+  }
+
+  .install-switch input:checked + label {
+    background: transparent;
+  }
 }
 
 .install-switch input:focus-visible + label {
@@ -1696,8 +1734,25 @@ pre.json .ln {
 }
 
 .feature {
+  position: relative;
   padding-top: 14px;
   border-top: 1px solid var(--rule-strong);
+}
+
+.feature::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.feature:hover::before {
+  transform: scaleX(1);
 }
 
 .feature h3 {
@@ -1719,7 +1774,10 @@ pre.json .ln {
 
 .session {
   border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  overflow: hidden;
   background: var(--panel);
+  box-shadow: 0 1px 1px var(--scroll-shade), 0 22px 44px -32px var(--scroll-shade);
 }
 
 .session-bar {
@@ -1761,27 +1819,177 @@ pre.session-body {
 }
 
 
+/* Copy buttons ---------------------------------------------------------
+   Shown by src/copy.js where the clipboard can be written. The space is
+   reserved from the first paint, so revealing a button moves nothing. */
+
+pre.code:has(> .copy) {
+  position: relative;
+  padding-right: 52px;
+}
+
+.copy {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  background: var(--paper);
+  color: var(--ink-2);
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.copy[hidden] {
+  display: none;
+}
+
+.copy:hover,
+.copy[data-state] {
+  border-color: var(--ink-2);
+  color: var(--ink);
+}
+
+.copy:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.copy svg {
+  grid-area: 1 / 1;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.copy .copied-icon,
+.copy[data-state="copied"] .copy-icon {
+  opacity: 0;
+  scale: 0.5;
+}
+
+.copy[data-state="copied"] .copied-icon {
+  opacity: 1;
+  scale: 1;
+}
+
+.copy::after {
+  content: "Copied";
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 8px);
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 12.5px/1 var(--sans);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: 4px -50%;
+}
+
+.copy[data-state="failed"]::after {
+  content: "Select the text to copy";
+}
+
+.copy[data-state]::after {
+  opacity: 1;
+  translate: 0 -50%;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* Motion ----------------------------------------------------------------
-   Only quick hover and focus feedback, and only when motion is allowed.
-   Nothing animates on load or on scroll, so every page is final on its
-   first paint. */
+   Motion answers the reader: hover, press, copy, choosing a system. Nothing
+   waits to appear. Sections settle a few pixels as they scroll in, fully
+   visible throughout, and only where scroll timelines exist. Everything here
+   is off under reduced motion. */
 
 @media (prefers-reduced-motion: no-preference) {
   a {
-    transition: text-underline-offset 120ms ease-out;
+    transition: text-underline-offset 140ms ease-out;
   }
 
   a:hover {
     text-underline-offset: 0.26em;
   }
 
-  .site-nav a,
+  .site-nav a {
+    transition:
+      background-color 140ms ease-out,
+      border-color 140ms ease-out,
+      color 140ms ease-out;
+  }
+
   .install-switch label {
     transition:
-      background-color 120ms ease-out,
-      border-color 120ms ease-out,
-      color 120ms ease-out;
+      color 200ms ease-out,
+      scale 120ms ease-out;
   }
+
+  .install-switch label:active,
+  .copy:active {
+    scale: 0.96;
+  }
+
+  .install-track::before {
+    transition: translate 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .feature::before {
+    transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .copy {
+    transition:
+      color 140ms ease-out,
+      border-color 140ms ease-out,
+      scale 120ms ease-out;
+  }
+
+  .copy svg {
+    transition:
+      opacity 160ms ease-out,
+      scale 260ms cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+
+  .copy::after {
+    transition:
+      opacity 160ms ease-out,
+      translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @supports (animation-timeline: view()) {
+    .section:not(.masthead) {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+@keyframes settle {
+  from { translate: 0 18px; }
+  to { translate: none; }
 }
 
 @media (forced-colors: active) {

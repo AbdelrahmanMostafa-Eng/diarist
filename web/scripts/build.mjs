@@ -2,7 +2,8 @@
 /**
  * Build the Diarist website into web/dist.
  *
- * Every page is static HTML with one external stylesheet and no scripts.
+ * Every page is static HTML with one external stylesheet and one small
+ * same-origin script, src/copy.js, which only adds copy buttons to code blocks.
  * Content comes from web/content, which scripts/sync-content.mjs copies from
  * the repository's docs/ and CHANGELOG.md, and from content/record.json, which
  * scripts/capture_record.py captures from the real CLI.
@@ -274,6 +275,7 @@ ${page.route === "/404" ? "" : `<meta property="og:url" content="${canonical}">\
 <link rel="preload" href="/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${STYLESHEET}">
+<script type="module" src="${SCRIPT}"></script>
 </head>
 <body${page.bodyClass ? ` class="${page.bodyClass}"` : ""}>
 <a class="skip" href="#main">Skip to content</a>
@@ -289,7 +291,7 @@ ${keepCodeWords(page.body)}
 <footer class="site-footer">
 <div class="wrap">
 <p class="colophon">Diarist ${VERSION_LABEL} · MIT license</p>
-<p class="facts">Built from commit <a href="${REPO_URL}/commit/${COMMIT}">${COMMIT}</a> of the <a href="${REPO_URL}">repository</a>. This site loads no scripts and sets no cookies. Type: Archivo and IBM Plex Mono, both under the SIL Open Font License.</p>
+<p class="facts">Built from commit <a href="${REPO_URL}/commit/${COMMIT}">${COMMIT}</a> of the <a href="${REPO_URL}">repository</a>. This site sets no cookies; its one script only adds copy buttons. Type: Archivo and IBM Plex Mono, both under the SIL Open Font License.</p>
 </div>
 </footer>
 </body>
@@ -565,6 +567,8 @@ ${rule("")} {
 
 const STYLESHEET_SOURCE = readFileSync(join(WEB, "src", "styles.css"), "utf8") + highlightRules() + crashHighlightRules() + indentRules();
 const STYLESHEET = `/styles.${createHash("sha256").update(STYLESHEET_SOURCE).digest("hex").slice(0, 10)}.css`;
+const SCRIPT_SOURCE = readFileSync(join(WEB, "src", "copy.js"), "utf8");
+const SCRIPT = `/copy.${createHash("sha256").update(SCRIPT_SOURCE).digest("hex").slice(0, 10)}.js`;
 
 /** The feature list on the home page. */
 const FEATURES = [
@@ -594,7 +598,7 @@ const FEATURES = [
   },
 ];
 
-/** The install commands, one per system, behind a CSS-only switch (no scripts). */
+/** The install commands, one per system, behind a CSS-only switch. */
 function installSwitcher() {
   const options = [
     { id: "unix", label: "macOS and Linux", command: "curl -fsSL https://diarist-agents.vercel.app/install.sh | sh" },
@@ -611,13 +615,13 @@ function installSwitcher() {
     .map((option) => `<div class="install-panel" id="install-panel-${option.id}">${codeBlock(option.command)}</div>`)
     .join("");
   return `<div class="install">
-<fieldset class="install-switch"><legend>Install</legend>${radios}</fieldset>
+<fieldset class="install-switch"><legend>Install</legend><span class="install-track">${radios}</span></fieldset>
 ${panels}
 <p class="install-note">The scripts install one executable and check it against the release's <code class="nw">SHA256SUMS</code> first; a mismatch installs nothing. Read <a href="/install.sh">install.sh</a> or <a href="/install.ps1">install.ps1</a>, or see <a href="/docs/quickstart#install">every option</a>.</p>
 </div>`;
 }
 
-/** A terminal transcript of real CLI output; lines appear as it scrolls into view. */
+/** A terminal transcript of real CLI output. */
 function sessionDemo() {
   /** @type {Array<[string, string]>} kind ("in", "out", "note") and text */
   const lines = [
@@ -882,6 +886,7 @@ rmSync(DIST, { recursive: true, force: true });
 mkdirSync(DIST, { recursive: true });
 
 write(STYLESHEET.slice(1), STYLESHEET_SOURCE);
+write(SCRIPT.slice(1), SCRIPT_SOURCE);
 write("index.html", homePage());
 write("docs.html", docsIndex());
 for (const doc of DOCS) write(`${doc.route.slice(1)}.html`, docPage(doc));

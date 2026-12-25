@@ -135,17 +135,28 @@ The markup is written by `scripts/code.mjs`, tested on its own by
 
 ## Motion
 
-Motion is limited to quick feedback on things you can act on, and is
-entirely CSS (the CSP allows no scripts). Nothing animates on load, on scroll
-or between pages, so each page is final on its first paint and never waits on
-an effect. All of it sits inside `prefers-reduced-motion: no-preference`; with
-reduced motion nothing moves, which tests/smoke.mjs checks.
+Motion answers the reader and never makes them wait. Each page is final on its
+first paint: nothing fades in, nothing is hidden until it scrolls into view,
+and nothing animates between pages. All of it sits inside
+`prefers-reduced-motion: no-preference`; with reduced motion nothing moves,
+which tests/smoke.mjs checks.
 
-- **Feedback.** Link underlines drop slightly on hover, and the navigation
-  and install choices change color, each in 120 ms with `ease-out`.
-- **Not used.** No entrance or scroll reveals, no page cross-fades, no
-  progress bar, no blinking caret, no hover lifts or glows. Feature notes are
-  plain text under a rule, not cards with icons.
+- **Feedback.** Link underlines drop slightly on hover; navigation links
+  change color in 140 ms. Pressing a choice or a copy button scales it to 96%.
+- **Install switch.** One ink thumb slides under the chosen system in 280 ms.
+  Without `:has()` the chosen label is filled instead and every command shows.
+- **Feature notes.** On hover an ink rule draws across the top of the note.
+- **Copy buttons.** Every code block has one. The icon turns into a check and
+  a small "Copied" label slides in for 1.6 s; a screen reader hears the same
+  through a status message. The buttons are the site's only script
+  (`src/copy.js`, same origin, allowed by `script-src 'self'`); without it they
+  stay hidden and the text can still be selected. The space is reserved from
+  the first paint, so revealing them moves nothing.
+- **Scroll.** Where scroll-driven animations exist, each section after the
+  first settles 18 px into place as it enters. It is fully visible throughout
+  and tied to the scroll position, so it never lags behind the reader.
+- **Not used.** No entrance animations on load, no page cross-fades, no
+  progress bar, no blinking caret, no glows or floating cards.
 
 Inspecting a record field highlights its bytes and shows
 its position and length along the lower edge of its legend cell. Each cell

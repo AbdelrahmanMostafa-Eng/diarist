@@ -23,6 +23,7 @@ const config = JSON.parse(readFileSync(join(WEB, "vercel.json"), "utf8"));
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
   ".woff2": "font/woff2",
   ".svg": "image/svg+xml",
   ".png": "image/png",
@@ -32,7 +33,7 @@ const TYPES = {
   ".ps1": "text/plain; charset=utf-8",
 };
 
-const COMPRESSED = new Set([".html", ".css", ".svg", ".xml", ".txt"]);
+const COMPRESSED = new Set([".html", ".css", ".js", ".svg", ".xml", ".txt"]);
 /** @type {Map<string, { stamp: string, body: Buffer }>} */
 const compressed = new Map();
 

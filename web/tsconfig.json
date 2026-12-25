@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["scripts/**/*.mjs", "tests/**/*.mjs"]
+  "include": ["scripts/**/*.mjs", "tests/**/*.mjs", "src/**/*.js"]
 }
