@@ -160,8 +160,10 @@ try {
   // the next command and prints exactly what the capture recorded; a typed
   // command works too, with other quoting; a command out of order runs
   // nothing; Tab still leaves the prompt; the window follows the newest line
-  // and is a keyboard stop once it scrolls. With motion the command is typed
-  // out first, and the result is the same.
+  // and is a keyboard stop once it scrolls. With motion the cursor blinks, the
+  // command is typed out first and the output arrives one line at a time;
+  // under reduced motion the cursor holds still and the output arrives at once.
+  // Either way the lines are the same.
   for (const reducedMotion of /** @type {const} */ (["reduce", "no-preference"])) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion });
     await page.goto(base + "/", { waitUntil: "networkidle" });
@@ -172,6 +174,18 @@ try {
     const settled = (count) => page.waitForFunction((count) => document.querySelectorAll("figure.session pre.session-body .ln").length >= count, count, { timeout: 5000 });
     const input = page.locator("figure.session .session-prompt input");
     if ((await shown()).length !== 1) problems.push(`${label}: expected one comment before anything runs, found ${JSON.stringify(await shown())}`);
+    const blink = await page.locator("figure.session .session-cursor").evaluate((cursor) => getComputedStyle(cursor).animationName);
+    if (blink !== (reducedMotion === "reduce" ? "none" : "session-blink")) problems.push(`${label}: the cursor's animation is ${blink}`);
+    // Each batch of lines added to the screen, as the page sees it.
+    await page.evaluate(() => {
+      const screen = /** @type {Element} */ (document.querySelector("figure.session pre.session-body > code"));
+      /** @type {number[]} */
+      const arrivals = [];
+      Object.assign(window, { arrivals });
+      new MutationObserver((records) => {
+        arrivals.push(records.reduce((sum, record) => sum + [...record.addedNodes].filter((node) => node instanceof Element && node.classList.contains("ln")).length, 0));
+      }).observe(screen, { childList: true });
+    });
     await input.fill(SESSION.steps[2].command);
     await input.press("Enter");
     if (!(await shown()).at(-1)?.startsWith("# Run ")) problems.push(`${label}: a command out of order was not refused`);
@@ -180,6 +194,7 @@ try {
       // The second command is typed with double quotes; the others run from Enter.
       const typed = index === 1 ? step.command.replace(/'([^']*)'/g, '"$1"') : step.command;
       if (index === 1) await input.fill(typed);
+      await page.evaluate(() => /** @type {{ arrivals: number[] }} */ (/** @type {unknown} */ (window)).arrivals.splice(0));
       await input.press("Enter");
       const lines = [step.command, ...step.stderr, ...step.stdout].map((line) => line.trim());
       expected += lines.length;
@@ -187,6 +202,8 @@ try {
       const printed = (await shown()).slice(expected - lines.length, expected);
       if (printed[0] !== typed) problems.push(`${label}: step ${index + 1} echoed ${JSON.stringify(printed[0])}`);
       if (JSON.stringify(printed.slice(1)) !== JSON.stringify(lines.slice(1))) problems.push(`${label}: step ${index + 1} printed ${JSON.stringify(printed.slice(1))}`);
+      const batches = await page.evaluate(() => /** @type {{ arrivals: number[] }} */ (/** @type {unknown} */ (window)).arrivals.filter((count) => count > 0).length);
+      if (reducedMotion === "reduce" ? batches !== 1 : batches < lines.length) problems.push(`${label}: step ${index + 1} arrived in ${batches} batches for ${lines.length} lines`);
     }
     const end = await page.locator("figure.session").evaluate((figure) => ({ stop: figure.getAttribute("tabindex"), gap: figure.scrollHeight - figure.clientHeight - figure.scrollTop }));
     if (end.stop !== "0") problems.push(`${label}: the window scrolls but is not a keyboard stop`);
@@ -542,4 +559,4 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`${PAGES.length + 1} pages x 2 themes x 2 widths: statuses, headers, compression, metadata, console, overflow and axe WCAG 2.2 AA all clean; record highlights, markers, fonts, code and JSON copy, copy buttons, code without the stylesheet, unbreakable short words, inline code and readable-byte marks clean; every record keyboard stop lights its field on screen at 375x667 and 1440x900; the terminal replays every captured line with and without motion; no motion with reduced motion; record bytes on the first screen at 360x740, 375x667 and 390x844; at every width from 320 to 1920 px, with web and fallback fonts, no overflow, no idle or unreachable stops, 5% spare room in code that cannot wrap and diagram text of 10.5 px or more; keyboard pass clean at 360 and 1440 px`);
+console.log(`${PAGES.length + 1} pages x 2 themes x 2 widths: statuses, headers, compression, metadata, console, overflow and axe WCAG 2.2 AA all clean; record highlights, markers, fonts, code and JSON copy, copy buttons, code without the stylesheet, unbreakable short words, inline code and readable-byte marks clean; every record keyboard stop lights its field on screen at 375x667 and 1440x900; the terminal replays every captured line, typed out and scrolled in line by line with motion and at once without; no motion with reduced motion; record bytes on the first screen at 360x740, 375x667 and 390x844; at every width from 320 to 1920 px, with web and fallback fonts, no overflow, no idle or unreachable stops, 5% spare room in code that cannot wrap and diagram text of 10.5 px or more; keyboard pass clean at 360 and 1440 px`);
