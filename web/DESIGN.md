@@ -158,11 +158,14 @@ which tests/smoke.mjs checks.
 - **Scroll.** Sections settle 14 px as they enter, fully visible throughout,
   driven by the scroll position rather than a timer, and only where scroll
   timelines exist.
-- **Terminal.** Enter types the next command out at about 120 characters a
-  second and its output follows 120 ms later; a second key finishes it at
-  once.
+- **Terminal.** A block cursor blinks at the prompt, about once a second,
+  and holds still while keys are pressed. Enter types the next command out a
+  key every 10 to 28 ms, a little longer after a space, and presses Enter
+  200 ms later; the output starts 140 ms after that and scrolls in a line
+  every 28 ms before the next prompt appears. Any key finishes the typing at
+  once, and Enter prints the rest of the output at once.
 - **Not used.** No entrance animations, no page cross-fades, no progress bar,
-  no blinking caret, no glows or floating cards.
+  no blinking caret outside the terminal, no glows or floating cards.
 
 The terminal on the home page is a real session, captured by
 `scripts/capture_session.py` into `content/session.json` and checked against
@@ -172,16 +175,19 @@ is as tall as a terminal and the session scrolls under its title bar; it can
 be focused, so the keyboard scrolls it too.
 
 With `src/terminal.js` the window becomes a replay of that session. It
-starts at an empty prompt that suggests the next command; Enter types it out
-and runs it, or the reader types it, quoted any way a shell accepts, and
-each command prints exactly the captured lines, read from the transcript in
-the page. Tab or the right arrow completes, the arrows walk the history,
+starts at an empty prompt where the block cursor rests on the next command,
+suggested in the dimmer ink; Enter types it out and runs it, or the reader
+types it, quoted any way a shell accepts, and each command prints exactly
+the captured lines, read from the transcript in the page. The prompt is
+drawn in spans over a real input with transparent text, which takes the
+keys, the focus and the label. Tab or the right arrow completes, the arrows walk the history,
 Ctrl+C abandons a line, Ctrl+L and `clear` clear the screen and `help` lists
 the commands. Anything else runs nothing and says so as a shell comment:
 Diarist never runs in the browser and the replay never invents output. The
 window keeps its height, so nothing on the page moves; it follows the newest
 line and is a keyboard stop once it scrolls. Under reduced motion commands
-run without being typed out. Without the script the whole transcript shows.
+run without being typed out, output arrives at once and the cursor holds
+still. Without the script the whole transcript shows.
 
 Inspecting a record field highlights its bytes and shows
 its position and length along the lower edge of its legend cell. Each cell

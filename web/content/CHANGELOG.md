@@ -10,9 +10,10 @@ All notable changes to Diarist are documented here.
   command and confirms with a check mark and a short "Copied" label that
   screen readers also announce.
 - The terminal on the website's home page is interactive: a replay of the
-  real captured session. Press Enter to run the next command or type it, with
-  Tab completion, history, `clear` and `help`; each command prints exactly
-  what Diarist printed when it was recorded. Nothing runs in the browser, and
+  real captured session. A block cursor blinks at the prompt and suggests the
+  next command; press Enter to have it typed out, or type it yourself, with
+  Tab completion, history, `clear` and `help`. Each command's output scrolls
+  in line by line, exactly as Diarist printed it when it was recorded. Nothing runs in the browser, and
   without JavaScript the full transcript shows.
 
 ### Changed
@@ -20,7 +21,7 @@ All notable changes to Diarist are documented here.
 - The website's motion now only answers the reader. Every hover, press and
   copy responds on the same frame as the pointer and settles within 200 ms,
   sections settle a few pixels as they scroll into view, and nothing waits
-  to appear on load. The progress bar and blinking caret are gone.
+  to appear on load. The progress bar and the old blinking caret are gone.
 - The terminal session on the website's home page is now captured from the
   real CLI, like the record view, and checked in CI. Every line is what
   Diarist printed; nothing is shortened by hand. It sits in a window the
@@ -30,7 +31,7 @@ All notable changes to Diarist are documented here.
 
 - @AbdelrahmanMostafa-Eng asked for simpler, quicker website effects with
   premium touches, copy buttons, quick hover feedback and a real,
-  interactive terminal session in a compact window.
+  interactive terminal session with a typing cursor in a compact window.
 
 ## [2.2.0] - 2026-12-24
 
