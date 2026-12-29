@@ -6,6 +6,10 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 2
     groups:
+      # Every github/codeql-action step must run the same version, so its
+      # init and analyze steps update together, majors included.
+      codeql-action:
+        patterns: ["github/codeql-action*"]
       actions-minor-and-patch:
         update-types: ["minor", "patch"]
 
