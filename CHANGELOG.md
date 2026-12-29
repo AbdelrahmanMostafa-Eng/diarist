@@ -27,6 +27,10 @@ All notable changes to Diarist are documented here.
   Diarist printed; nothing is shortened by hand. It sits in a window the
   height of a terminal that scrolls under its title bar.
 
+- The MCP adapter's tested constraints pin Pygments 2.21.1, which fixes
+  several cases of slow regular expressions, and its documented install
+  accepts packages uploaded before 23 December 2026.
+
 ### Contributors
 
 - @AbdelrahmanMostafa-Eng asked for simpler, quicker website effects with
